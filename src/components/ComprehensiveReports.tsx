@@ -30,7 +30,6 @@ import {
   Calculator
 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Input } from "./ui/input";
@@ -87,7 +86,6 @@ export function ComprehensiveReports({}: ComprehensiveReportsProps) {
   const [drillDownData, setDrillDownData] = useState<any>(null);
   const [reportHistory, setReportHistory] = useState<Array<{report: string, data: any}>>([]);
   const { isReportVisible } = useIndustryConfig();
-  const navigate = useNavigate();
 
   // Financial Reports List
   const financialReports = [
@@ -132,8 +130,6 @@ export function ComprehensiveReports({}: ComprehensiveReportsProps) {
     { id: "gstr-3b", name: "GSTR-3B", icon: FileCheck, description: "Monthly summary return", color: "text-emerald-600" },
     { id: "hsn-sac", name: "HSN/SAC Summary", icon: ClipboardList, description: "Item/service classification", color: "text-indigo-600" },
     { id: "tds-report", name: "TDS/TCS Reports", icon: IndianRupee, description: "Tax deducted/collected at source", color: "text-amber-600" },
-    { id: "tds-management", name: "TDS Management", icon: ShieldCheck, description: "Complete TDS Payment, Pendency & Returns", color: "text-red-600", isSpecial: true },
-    { id: "income-tax-management", name: "Income Tax Management", icon: Calculator, description: "Tax Calculation, Advance Tax, Depreciation & ITR Filing", color: "text-indigo-600", isSpecial: true },
     { id: "eway-bill", name: "e-Way Bill Report", icon: FileText, description: "e-Way bill generation details", color: "text-orange-600" }
   ];
 
@@ -312,15 +308,9 @@ export function ComprehensiveReports({}: ComprehensiveReportsProps) {
         return <GSTReport type={selectedReport} onClose={handleCloseReport} />;
       case "tds-report":
         return <TDSReport onClose={handleCloseReport} />;
-      case "tds-management":
+      case "eway-bill":
         const statReport = getReportDetails();
         return <GenericReport title={statReport.name} description={statReport.description} onClose={handleCloseReport} />;
-      case "income-tax-management":
-        const statReport3 = getReportDetails();
-        return <GenericReport title={statReport3.name} description={statReport3.description} onClose={handleCloseReport} />;
-      case "eway-bill":
-        const statReport2 = getReportDetails();
-        return <GenericReport title={statReport2.name} description={statReport2.description} onClose={handleCloseReport} />;
       
       // Banking Reports
       case "bank-reconciliation":
@@ -438,16 +428,7 @@ export function ComprehensiveReports({}: ComprehensiveReportsProps) {
               <Card
                 key={report.id}
                 className="traditional-card p-6 hover:shadow-xl transition-all duration-300 cursor-pointer group"
-                onClick={() => {
-                  // Special handling for TDS Management - navigate to separate page
-                  if (report.id === 'tds-management') {
-                    navigate('/tds-management');
-                  } else if (report.id === 'income-tax-management') {
-                    navigate('/income-tax-management');
-                  } else {
-                    setSelectedReport(report.id);
-                  }
-                }}
+                onClick={() => setSelectedReport(report.id)}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -457,11 +438,6 @@ export function ComprehensiveReports({}: ComprehensiveReportsProps) {
                       </div>
                       <div>
                         <h3 className="font-semibold text-foreground">{report.name}</h3>
-                        {(report as any).isSpecial && (
-                          <Badge className="ml-2 bg-red-100 text-red-700 border-red-300">
-                            New!
-                          </Badge>
-                        )}
                       </div>
                     </div>
                     <p className="text-sm text-muted-foreground">{report.description}</p>

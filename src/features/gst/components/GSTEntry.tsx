@@ -13,6 +13,7 @@ export function GSTEntry() {
   const { data: gstData, isLoading } = useGetGSTByIdQuery(id!, {
     skip: !isEdit,
   });
+  console.log("GST Data:", gstData);
 
   const [createGST] = useCreateGSTMutation();
   const [updateGST] = useUpdateGSTMutation();

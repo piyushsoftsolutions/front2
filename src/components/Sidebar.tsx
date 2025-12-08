@@ -39,9 +39,7 @@ import {
   ArrowLeftRight,
   MessageSquare,
   Shield,
-  Send,
-  Ship,
-  CreditCard
+  Send
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
@@ -238,21 +236,6 @@ export function Sidebar({ currentView, onNavigate, user, company, division, onLo
       label: "Reports", 
       icon: BarChart3,
       type: "single" as const
-    },
-    {
-      id: "compliance",
-      label: "Compliance",
-      icon: Shield,
-      type: "group" as const,
-      items: [
-        { id: "tds-management", label: "TDS Management", icon: Calculator },
-        { id: "gst-management", label: "GST Management", icon: FileText },
-        { id: "income-tax-management", label: "Income Tax Management", icon: Calculator },
-        { id: "import-export-compliance", label: "Import/Export", icon: Ship },
-        { id: "lc-management", label: "LC Management", icon: CreditCard },
-        { id: "bank-limit-compliance", label: "Bank Limit & Stock", icon: Building2 },
-        { id: "compliance-reports", label: "Compliance Reports", icon: BarChart3 },
-      ]
     },
     { 
       id: "help", 

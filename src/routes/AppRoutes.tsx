@@ -1,7 +1,6 @@
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { MainLayout } from '../components/layouts/MainLayout';
-import { LandingPage } from '../pages/LandingPage';
 import { LoginPage } from '../pages/Login/LoginPage';
 import { CompanySelectionPage } from '../pages/CompanySelection/CompanySelectionPage';
 import { DivisionSelectionPage } from '../pages/DivisionSelection/DivisionSelectionPage';
@@ -23,20 +22,6 @@ import { VouchersPage } from '../pages/Vouchers/VouchersPage';
 import { VoucherEntryPage } from '../pages/Vouchers/VoucherEntryPage';
 import { ReportsPage } from '../pages/Reports/ReportsPage';
 import { SettingsPage } from '../pages/Settings/SettingsPage';
-// TDS Management
-import { TDSManagementPage } from '../pages/TDS/TDSManagementPage';
-// GST Management
-import { GSTManagementPage } from '../pages/GST/GSTManagementPage';
-// Income Tax Management
-import { IncomeTaxManagementPage } from '../pages/IncomeTax/IncomeTaxManagementPage';
-// Import/Export Compliance
-import { ImportExportCompliance } from '../pages/ImportExportCompliance';
-// LC Management
-import { LCManagement } from '../pages/LCManagement';
-// Bank Limit & Stock Compliance
-import { BankLimitCompliance } from '../pages/BankLimitCompliance';
-// Compliance Reports
-import { ComplianceReports } from '../pages/ComplianceReports';
 // Sales & Invoicing
 import { SalesOrdersPage } from '../pages/SalesOrders/SalesOrdersPage';
 import { SalesOrderEntryPage } from '../pages/SalesOrders/SalesOrderEntryPage';
@@ -156,9 +141,6 @@ function ProtectedLayout() {
 export function AppRoutes() {
   return (
     <Routes>
-      {/* Landing Page - Public */}
-      <Route path="/" element={<LandingPage />} />
-      
       {/* Auth routes - no MainLayout */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/select-company" element={
@@ -203,17 +185,7 @@ export function AppRoutes() {
         
         {/* Reports & Settings */}
         <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/tds-management" element={<TDSManagementPage />} />
-        <Route path="/gst-management" element={<GSTManagementPage />} />
-        <Route path="/income-tax-management" element={<IncomeTaxManagementPage />} />
-        <Route path="/import-export-compliance" element={<ImportExportCompliance />} />
-        <Route path="/lc-management" element={<LCManagement />} />
-        <Route path="/bank-limit-compliance" element={<BankLimitCompliance />} />
-        <Route path="/compliance-reports" element={<ComplianceReports />} />
         <Route path="/settings" element={<SettingsPage />} />
-        
-        {/* TDS Management */}
-        <Route path="/tds-management" element={<TDSManagementPage />} />
         
         {/* Sales & Invoicing */}
         <Route path="/invoices" element={<InvoicesPage />} />

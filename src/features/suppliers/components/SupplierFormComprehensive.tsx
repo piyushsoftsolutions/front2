@@ -16,6 +16,7 @@ import { useCreateSupplierMutation, useUpdateSupplierMutation } from '../api/sup
 import { useGetCitiesQuery } from '../../cities/api/citiesApi';
 import { CityForm } from '../../cities/components/CityForm';
 import { useTerminology } from '../../../hooks/useIndustryConfig';
+import { useGetNextAccountCodeQuery } from "../../accounts/api/accountsApi";
 
 interface SupplierData {
   id?: string;
@@ -84,28 +85,36 @@ const TDS_SECTIONS = [
 ];
 
 export function SupplierFormComprehensive({ supplier, onSave, onSuccess, onCancel, mode = 'create', isModal = false }: SupplierFormComprehensiveProps) {
+  const isEditMode = !!supplier;
   const [createSupplier, { isLoading: isCreating }] = useCreateSupplierMutation();
   const [updateSupplier, { isLoading: isUpdating }] = useUpdateSupplierMutation();
   const { supplierLabel } = useTerminology();
+  const { data: nextCode } = useGetNextAccountCodeQuery("Supplier", {
+    // skip: isEditMode,
+    refetchOnMountOrArgChange: true,
+  });
+  console.log("nextCode for Supplier:", nextCode);
   
   // Fetch cities for autocomplete
-  const { data: cities = [], isLoading: citiesLoading, refetch: refetchCities } = useGetCitiesQuery();
+  const { data: citiesData, isLoading: citiesLoading, refetch: refetchCities } = useGetCitiesQuery();
+  const cities = citiesData?.cities || [];
   
   const cityOptions = cities
     .filter(c => c.isActive)
     .map(c => ({
-      value: c.id,
+      value: c._id,
       label: c.name,
-      description: `${c.state} - ${c.pincode || 'N/A'}`,
-    }));
+      description: `${c.state} - ${c.pinCode || 'N/A'}`,
+    })); 
 
   const [formData, setFormData] = useState<SupplierData>({
+    ...supplier,
     code: supplier?.code || "",
     name: supplier?.name || "",
     email: supplier?.email || "",
     phone: supplier?.phone || "",
     address: supplier?.address || "",
-    city: supplier?.city || "",
+    city: supplier?.city?._id || null,
     state: supplier?.state || "",
     zipCode: supplier?.zipCode || "",
     country: supplier?.country || "India",
@@ -126,20 +135,34 @@ export function SupplierFormComprehensive({ supplier, onSave, onSuccess, onCance
     bankName: supplier?.bankName || "",
     accountNumber: supplier?.accountNumber || "",
     ifscCode: supplier?.ifscCode || "",
-    ...supplier
+    
   });
 
+  console.log('mode :', mode);
+
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+
+  useEffect(() => {
+    // Sirf create mode mein aur jab nextCode aaye aur code abhi tak empty ho
+    if (mode === 'create' && nextCode && !supplier && !formData.code) {
+      setFormData(prev => ({
+        ...prev,
+        code: nextCode
+      }));
+    }
+  }, [nextCode, mode, supplier]);
 
   useEffect(() => {
     if (supplier) {
       setFormData({
+        ...supplier,
         code: supplier.code || "",
         name: supplier.name || "",
         email: supplier.email || "",
         phone: supplier.phone || "",
         address: supplier.address || "",
-        city: supplier.city || "",
+        city: supplier.city?._id || null,
         state: supplier.state || "",
         zipCode: supplier.zipCode || "",
         country: supplier.country || "India",
@@ -160,7 +183,6 @@ export function SupplierFormComprehensive({ supplier, onSave, onSuccess, onCance
         bankName: supplier.bankName || "",
         accountNumber: supplier.accountNumber || "",
         ifscCode: supplier.ifscCode || "",
-        ...supplier
       });
     }
   }, [supplier]);
@@ -168,7 +190,7 @@ export function SupplierFormComprehensive({ supplier, onSave, onSuccess, onCance
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
 
-    if (!formData.code.trim()) {
+    if (!formData.code) {
       newErrors.code = "Supplier code is required";
     }
 
@@ -208,18 +230,25 @@ export function SupplierFormComprehensive({ supplier, onSave, onSuccess, onCance
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const payload = { 
+      ...formData,
+      bookCode: `SUPP-${formData?.code}`,
+      main_bk: "Supplier",
+     };
+
     if (validateForm()) {
       try {
-        if (mode === 'edit' && supplier?.id) {
-          await updateSupplier({ id: supplier.id, ...formData }).unwrap();
+        if (mode === 'edit' && supplier?._id) {
+          await updateSupplier({ id: supplier._id, data:payload }).unwrap();
           toast.success('Supplier updated successfully');
         } else {
-          await createSupplier(formData).unwrap();
+          await createSupplier(payload).unwrap();
           toast.success('Supplier created successfully');
         }
         
         if (onSave) {
-          onSave(formData);
+          onSave(payload);
         }
         
         if (onSuccess) {
@@ -232,16 +261,18 @@ export function SupplierFormComprehensive({ supplier, onSave, onSuccess, onCance
   };
 
   const handleChange = (field: keyof SupplierData, value: any) => {
+
+    console.log('Field:', field, 'Value:', value);
     setFormData(prev => ({ ...prev, [field]: value }));
     
     // Auto-populate state when city is selected
     if (field === 'city' && value) {
-      const selectedCity = cities.find(c => c.id === value);
+      const selectedCity = cities.find(c => c._id === value);
       if (selectedCity && selectedCity.state) {
-        setFormData(prev => ({ ...prev, city: value, state: selectedCity.state }));
+        setFormData(prev => ({ ...prev, city: value, state: selectedCity.state,  zipCode: selectedCity.pinCode || ""}));
       }
     }
-    
+
     // Clear error for this field when user starts typing
     if (errors[field]) {
       setErrors(prev => {
@@ -297,10 +328,14 @@ export function SupplierFormComprehensive({ supplier, onSave, onSuccess, onCance
                   <Label htmlFor="code">Supplier Code *</Label>
                   <Input
                     id="code"
+                    readOnly={mode === 'edit'}
                     value={formData.code}
                     onChange={(e) => handleChange('code', e.target.value)}
                     placeholder="SUP-001"
                     className={errors.code ? 'border-red-500' : ''}
+                    onInput={(e) => {
+                      e.target.value = e.target.value.replace(/[^0-9]/g, "");
+                    }}
                   />
                   {errors.code && (
                     <p className="text-sm text-red-500 flex items-center gap-1">

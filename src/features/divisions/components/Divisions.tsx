@@ -43,201 +43,207 @@ const getStatusColor = (isActive?: boolean) => {
 
 export function Divisions() {
   const navigate = useNavigate();
-  const { data: divisions = [], isLoading } = useGetDivisionsQuery();
-  const [deleteDivision] = useDeleteDivisionMutation();
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [selectedDivision, setSelectedDivision] = useState<Division | null>(null);
+  const { data: divisionsData, isLoading } = useGetDivisionsQuery();
+	const divisions = divisionsData?.divisions || [];
+	const [deleteDivision] = useDeleteDivisionMutation();
+	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+	const [selectedDivision, setSelectedDivision] = useState<Division | null>(
+		null
+	);
+	const [selectedDivisionId, setSelectedDivisionId] = useState<String | null>(
+		null
+	);
 
-  const handleEdit = (division: Division) => {
-    navigate(`/masters/divisions/${division.id}/edit`);
-  };
+	const handleEdit = (division: Division) => {
+		navigate(`/masters/divisions/edit/${division._id}`);
+	};
 
-  const handleDelete = async () => {
-    if (!selectedDivision) return;
+	const handleDelete = async () => {
+		if (!selectedDivisionId) return;
 
-    try {
-      await deleteDivision(selectedDivision.id).unwrap();
-      toast.success("Division deleted successfully");
-      setDeleteDialogOpen(false);
-      setSelectedDivision(null);
-    } catch (error) {
-      toast.error("Failed to delete division");
-      console.error("Error deleting division:", error);
-    }
-  };
+		try {
+			await deleteDivision(selectedDivisionId).unwrap();
+			toast.success("Division deleted successfully");
+			setDeleteDialogOpen(false);
+			setSelectedDivisionId(null);
+		} catch (error) {
+			toast.error("Failed to delete division");
+			console.error("Error deleting division:", error);
+		}
+	};
 
-  const handleDeleteClick = (division: Division) => {
-    setSelectedDivision(division);
-    setDeleteDialogOpen(true);
-  };
+	const handleDeleteClick = (divisionId: String) => {
+		setSelectedDivisionId(divisionId);
+		setDeleteDialogOpen(true);
+	};
 
-  const columns: ColumnDef<Division>[] = [
-    {
-      id: "code",
-      header: "Code",
-      accessorKey: "code",
-      enableSorting: true,
-      enableFiltering: true,
-      width: "100px",
-      cell: (row) => <div className="font-medium">{row.code}</div>,
-    },
-    {
-      id: "name",
-      header: "Division Name",
-      accessorKey: "name",
-      enableSorting: true,
-      enableFiltering: true,
-      width: "200px",
-      cell: (row) => (
-        <div>
-          <div className="font-medium">{row.name}</div>
-          <div className="text-sm text-muted-foreground">{row.displayName}</div>
-        </div>
-      ),
-    },
-    {
-      id: "type",
-      header: "Type",
-      accessorKey: "type",
-      enableSorting: true,
-      enableFiltering: true,
-      filterType: "select",
-      filterOptions: [
-        { label: "All Types", value: "" },
-        { label: "Head Office", value: "Head Office" },
-        { label: "Branch Office", value: "Branch Office" },
-        { label: "Warehouse", value: "Warehouse" },
-        { label: "Sales Office", value: "Sales Office" },
-        { label: "Factory", value: "Factory" },
-      ],
-      width: "140px",
-      cell: (row) => (
-        <Badge className={getTypeBadgeColor(row.type)}>
-          {row.type || "N/A"}
-        </Badge>
-      ),
-    },
-    {
-      id: "location",
-      header: "Location",
-      accessorKey: "city",
-      enableSorting: true,
-      enableFiltering: true,
-      width: "150px",
-      cell: (row) => (
-        <div className="text-sm">
-          {row.city}, {row.state}
-        </div>
-      ),
-    },
-    {
-      id: "incharge",
-      header: "Incharge",
-      accessorKey: "incharge",
-      enableSorting: true,
-      enableFiltering: true,
-      width: "150px",
-      cell: (row) => <div className="text-sm">{row.incharge || "-"}</div>,
-    },
-    {
-      id: "phone",
-      header: "Phone",
-      accessorKey: "phone",
-      enableSorting: false,
-      enableFiltering: false,
-      width: "130px",
-      cell: (row) => <div className="text-sm">{row.phone || "-"}</div>,
-    },
-    {
-      id: "isActive",
-      header: "Status",
-      accessorKey: "isActive",
-      enableSorting: true,
-      enableFiltering: true,
-      filterType: "select",
-      filterOptions: [
-        { label: "All Statuses", value: "" },
-        { label: "Active", value: "true" },
-        { label: "Inactive", value: "false" },
-      ],
-      width: "100px",
-      cell: (row) => (
-        <Badge className={getStatusColor(row.isActive)}>
-          {row.isActive ? "Active" : "Inactive"}
-        </Badge>
-      ),
-    },
-    {
-      id: "actions",
-      header: "Actions",
-      accessorKey: "id",
-      enableSorting: false,
-      width: "100px",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => handleEdit(row as Division)}
-            title="Edit Division"
-          >
-            <Edit className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => handleDeleteClick(row as Division)}
-            title="Delete Division"
-            className="text-destructive hover:text-destructive"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-      ),
-    },
-  ];
+	const columns: ColumnDef<Division>[] = [
+		{
+			id: "code",
+			header: "Code",
+			accessorKey: "code",
+			enableSorting: true,
+			enableFiltering: true,
+			width: "100px",
+			cell: (row) => <div className="font-medium">{row.code}</div>,
+		},
+		{
+			id: "name",
+			header: "Division Name",
+			accessorKey: "name",
+			enableSorting: true,
+			enableFiltering: true,
+			width: "200px",
+			cell: (row) => (
+				<div>
+					<div className="font-medium">{row.name}</div>
+					<div className="text-sm text-muted-foreground">{row.displayName}</div>
+				</div>
+			),
+		},
+		{
+			id: "type",
+			header: "Type",
+			accessorKey: "type",
+			enableSorting: true,
+			enableFiltering: true,
+			filterType: "select",
+			filterOptions: [
+				{ label: "All Types", value: "" },
+				{ label: "Head Office", value: "Head Office" },
+				{ label: "Branch Office", value: "Branch Office" },
+				{ label: "Warehouse", value: "Warehouse" },
+				{ label: "Sales Office", value: "Sales Office" },
+				{ label: "Factory", value: "Factory" },
+			],
+			width: "140px",
+			cell: (row) => (
+				<Badge className={getTypeBadgeColor(row.type)}>
+					{row.type || "N/A"}
+				</Badge>
+			),
+		},
+		{
+			id: "location",
+			header: "Location",
+			accessorKey: "city",
+			enableSorting: true,
+			enableFiltering: true,
+			width: "150px",
+			cell: (row) => (
+				<div className="text-sm">
+					{row.city?.name || "-"}, {row.state}
+				</div>
+			),
+		},
+		{
+			id: "incharge",
+			header: "Incharge",
+			accessorKey: "incharge",
+			enableSorting: true,
+			enableFiltering: true,
+			width: "150px",
+			cell: (row) => <div className="text-sm">{row.incharge || "-"}</div>,
+		},
+		{
+			id: "phone",
+			header: "Phone",
+			accessorKey: "phone",
+			enableSorting: false,
+			enableFiltering: false,
+			width: "130px",
+			cell: (row) => <div className="text-sm">{row.phone || "-"}</div>,
+		},
+		{
+			id: "isActive",
+			header: "Status",
+			accessorKey: "isActive",
+			enableSorting: true,
+			enableFiltering: true,
+			filterType: "select",
+			filterOptions: [
+				{ label: "All Statuses", value: "" },
+				{ label: "Active", value: "true" },
+				{ label: "Inactive", value: "false" },
+			],
+			width: "100px",
+			cell: (row) => (
+				<Badge className={getStatusColor(row.isActive)}>
+					{row.isActive ? "Active" : "Inactive"}
+				</Badge>
+			),
+		},
+		{
+			id: "actions",
+			header: "Actions",
+			accessorKey: "id",
+			enableSorting: false,
+			width: "100px",
+			cell: (row) => (
+				<div className="flex items-center gap-2">
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={() => handleEdit(row as Division)}
+						title="Edit Division">
+						<Edit className="h-4 w-4" />
+					</Button>
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={() => handleDeleteClick(row._id as String)}
+						title="Delete Division"
+						className="text-destructive hover:text-destructive">
+						<Trash2 className="h-4 w-4" />
+					</Button>
+				</div>
+			),
+		},
+	];
 
-  return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1>Divisions</h1>
-          <p className="text-muted-foreground">
-            Manage division and branch offices
-          </p>
-        </div>
-        <Button onClick={() => navigate("/masters/divisions/create")}>
-          <Plus className="mr-2 h-4 w-4" />
-          New Division
-        </Button>
-      </div>
+	return (
+		<div className="p-6 space-y-6">
+			<div className="flex items-center justify-between">
+				<div>
+					<h1>Divisions</h1>
+					<p className="text-muted-foreground">
+						Manage division and branch offices
+					</p>
+				</div>
+				<Button onClick={() => navigate("/masters/divisions/create")}>
+					<Plus className="mr-2 h-4 w-4" />
+					New Division
+				</Button>
+			</div>
 
-      <AdvancedDataTable
-        data={divisions}
-        columns={columns}
-        isLoading={isLoading}
-        searchPlaceholder="Search divisions..."
-        searchKeys={["name", "code", "city", "incharge"]}
-      />
+			<AdvancedDataTable
+				data={divisions}
+				columns={columns}
+				isLoading={isLoading}
+				searchPlaceholder="Search divisions..."
+				searchKeys={["name", "code", "city", "incharge"]}
+			/>
 
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete division{" "}
-              <span className="font-semibold">{selectedDivision?.name}</span>.
-              This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  );
+			<AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>Are you sure?</AlertDialogTitle>
+						<AlertDialogDescription>
+							This will permanently delete division{" "}
+							<span className="font-semibold">{selectedDivision?.name}</span>.
+							This action cannot be undone.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={handleDelete}
+							className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+							Delete
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+		</div>
+	);
 }

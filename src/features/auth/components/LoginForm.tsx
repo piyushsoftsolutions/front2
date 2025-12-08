@@ -61,8 +61,8 @@ interface LoginFormData {
 export function LoginForm() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const [login] = useLoginMutation();
-  const [isLoading, setIsLoading] = useState(false);
+  // const [login] = useLoginMutation();
+  // const [isLoading, setIsLoading] = useState(false);
   const {
     control,
     handleSubmit,
@@ -78,55 +78,56 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [showResetDialog, setShowResetDialog] = useState(false);
+  const [login, { isLoading, isSuccess }] = useLoginMutation();
 
   const handleQuickFill = () => {
-    setValue("email", "admin@shreemangal.com");
-    setValue("password", "admin123");
+		setValue("email", "admin@company.com");
+		setValue("password", "12345678");
     setError("");
   };
 
   const handleLogin = async (data: LoginFormData) => {
     setError("");
-    setIsLoading(true);
+    // setIsLoading(true);
 
     try {
       // OFFLINE DEMO MODE - Check for demo credentials first
-      if (
-        (data.email === "admin@shreemangal.com" || data.email === "admin") &&
-        data.password === "admin123"
-      ) {
-        // Create demo user and token for offline mode
-        const demoUser: User = {
-          id: "demo-user-001",
-          username: "admin",
-          email: "admin@shreemangal.com",
-          name: "Demo Administrator",
-          role: "admin",
-          isActive: true,
-          companies: ["COMP-001", "COMP-002", "COMP-003"], // ✅ Fixed: Use actual company IDs from mockData
-          divisions: ["DIV-001", "DIV-002", "DIV-003", "DIV-004"], // ✅ Fixed: Use actual division IDs from mockData
-          passwordLastChanged: new Date().toISOString(),
-          securityQuestion: "What is your favorite color?",
-          phone: "+91 9876543210",
-        };
+      // if (
+      //   (data.email === "admin@shreemangal.com" || data.email === "admin") &&
+      //   data.password === "admin123"
+      // ) {
+      //   // Create demo user and token for offline mode
+      //   const demoUser: User = {
+      //     id: "demo-user-001",
+      //     username: "admin",
+      //     email: "admin@shreemangal.com",
+      //     name: "Demo Administrator",
+      //     role: "admin",
+      //     isActive: true,
+      //     companies: ["COMP-001", "COMP-002", "COMP-003"], // ✅ Fixed: Use actual company IDs from mockData
+      //     divisions: ["DIV-001", "DIV-002", "DIV-003", "DIV-004"], // ✅ Fixed: Use actual division IDs from mockData
+      //     passwordLastChanged: new Date().toISOString(),
+      //     securityQuestion: "What is your favorite color?",
+      //     phone: "+91 9876543210",
+      //   };
 
-        const demoToken = "demo-offline-token-" + Date.now();
+      //   const demoToken = "demo-offline-token-" + Date.now();
 
-        // Store in localStorage
-        localStorage.setItem("erpToken", demoToken);
-        localStorage.setItem("erpSession", JSON.stringify({
-          user: demoUser,
-          access_token: demoToken,
-        }));
+      //   // Store in localStorage
+      //   localStorage.setItem("erpToken", demoToken);
+      //   localStorage.setItem("erpSession", JSON.stringify({
+      //     user: demoUser,
+      //     access_token: demoToken,
+      //   }));
 
-        // Dispatch to Redux
-        dispatch(setUser(demoUser));
-        dispatch(setToken(demoToken));
+      //   // Dispatch to Redux
+      //   dispatch(setUser(demoUser));
+      //   dispatch(setToken(demoToken));
 
-        toast.success(`Welcome back, ${demoUser.name}! (Offline Demo Mode)`);
-        navigate("/select-company");
-        return;
-      }
+      //   toast.success(`Welcome back, ${demoUser.name}! (Offline Demo Mode)`);
+      //   navigate("/select-company");
+      //   return;
+      // }
 
       // Try backend login if not demo credentials
       const result = await login({
@@ -134,13 +135,14 @@ export function LoginForm() {
         password: data.password,
       }).unwrap();
 
-      // Dispatch user and token to Redux store
-      dispatch(setUser(result.user));
-      if (result.access_token) {
-        dispatch(setToken(result.access_token));
-      }
+      const user = result.data;
+			localStorage.setItem("userDetail", JSON.stringify({ user }));
+			localStorage.setItem("accessToken", user?.access_token);
 
-      toast.success(`Welcome back, ${result.user.name}!`);
+      // Dispatch user and token to Redux store
+			dispatch(setUser(user));
+			dispatch(setToken(user?.access_token));
+			toast.success(`Welcome back, ${user?.name}!`);
       navigate("/select-company");
     } catch (err: any) {
       const errorMessage =
@@ -149,7 +151,7 @@ export function LoginForm() {
         "Invalid credentials. Please try again.";
       setError(errorMessage);
     } finally {
-      setIsLoading(false);
+      // setIsLoading(false);
     }
   };
 

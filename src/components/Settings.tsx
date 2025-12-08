@@ -29,8 +29,7 @@ import {
   Loader2,
   Trash2,
   Printer,
-  Sparkles,
-  Smartphone
+  Sparkles
 } from "lucide-react";
 import { toast } from 'sonner@2.0.3';
 import { API_BASE_URL } from '../config/api';
@@ -42,9 +41,15 @@ import { AdjustmentType, DEFAULT_ADJUSTMENT_TYPES } from "../utils/adjustmentTyp
 import { PrintTemplateSettings } from "../features/settings/components/PrintTemplateSettings";
 import { CompanySettings } from "../features/settings/components/CompanySettings";
 import { AISettings } from "../features/settings/components/AISettings";
-import { PWASettings } from "./PWASettings";
+import { useGetDivisionByIdQuery, useUpdateDivisionMutation } from "../features/divisions/api/divisionsApi";
+import { useAppDispatch, useAppSelector } from "../app/hooks";
+import { setDivision } from "../features/auth/slices/authSlice";
 
 export function Settings() {
+  const dispatch = useAppDispatch();
+  const divisionDetail = useAppSelector((state) => state.auth.division);
+  // const divisionDetail = localStorage.getItem("divisionDetail");
+  const divisionId = divisionDetail ? divisionDetail?._id : null; 
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [pushNotifications, setPushNotifications] = useState(false);
   const [invoiceReminders, setInvoiceReminders] = useState(true);
@@ -54,18 +59,31 @@ export function Settings() {
   const [isThemeSelectorOpen, setIsThemeSelectorOpen] = useState(false);
   const [currentTheme, setCurrentTheme] = useState("blue");
   const [isSeeding, setIsSeeding] = useState(false);
+  const { data: division, isLoading: isDivisionLoading } = useGetDivisionByIdQuery(divisionId, {
+    skip: !divisionId, 
+  });
+  
+  const [updateDivision, { isLoading: isUpdating }] = useUpdateDivisionMutation();
+
   
   // Line Items Configuration - separate for purchase and sales
   const [purchaseLineItemsConfig, setPurchaseLineItemsConfig] = useState(defaultLineItemsConfig);
   const [salesLineItemsConfig, setSalesLineItemsConfig] = useState(defaultLineItemsConfig);
   
   // Salesperson and Broker Features
-  const [enableSalesperson, setEnableSalesperson] = useState(() => {
-    return localStorage.getItem('enableSalesperson') === 'true';
-  });
-  const [enableBroker, setEnableBroker] = useState(() => {
-    return localStorage.getItem('enableBroker') === 'true';
-  });
+  const [enableSalesperson, setEnableSalesperson] = useState();
+  const [enableBroker, setEnableBroker] = useState();
+
+  useEffect(() => {
+    if (division?.features) {
+      setEnableSalesperson(division.features.enableSalespersonAndCommission);
+      setEnableBroker(division.features.enableBrokerAndBrokerage);
+
+      // ✔ localStorage update bhi kar do
+      localStorage.setItem("enableSalesperson", String(division.features.enableSalespersonAndCommission));
+      localStorage.setItem("enableBroker", String(division.features.enableBrokerAndBrokerage));
+    }
+  }, [division]);
   
   // Load config from localStorage on mount
   useEffect(() => {
@@ -95,15 +113,42 @@ export function Settings() {
       return updated;
     });
   };
+
   
-  const handleSalespersonToggle = (checked: boolean) => {
+  const handleSalespersonToggle = async (checked: boolean) => {
     setEnableSalesperson(checked);
+    const updated = await updateDivision({
+      id: division._id,
+      data: {
+        features: {
+          ...division.features,
+          enableSalespersonAndCommission: checked,
+        },
+      },
+    }).unwrap();
+
+    dispatch(setDivision(updated));
+
+    localStorage.setItem("divisionDetail", JSON.stringify(updated));
     localStorage.setItem('enableSalesperson', String(checked));
   };
   
-  const handleBrokerToggle = (checked: boolean) => {
+  const handleBrokerToggle = async (checked: boolean) => {
     setEnableBroker(checked);
-    localStorage.setItem('enableBroker', String(checked));
+  
+    const updated = await updateDivision({
+      id: division._id,
+      data: {
+        features: {
+          ...division.features,
+          enableBrokerAndBrokerage: checked,
+        },
+      },
+    }).unwrap();
+
+    dispatch(setDivision(updated));
+    localStorage.setItem("divisionDetail", JSON.stringify(updated));
+    localStorage.setItem("enableBroker", String(checked));
   };
 
   const handleSeedDatabase = async () => {
@@ -161,7 +206,7 @@ export function Settings() {
       </div>
 
       <Tabs defaultValue="company" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-15">
+        <TabsList className="grid w-full grid-cols-14">
           <TabsTrigger value="company" className="flex items-center space-x-2">
             <Building className="h-4 w-4" />
             <span className="hidden sm:inline">Company</span>
@@ -201,10 +246,6 @@ export function Settings() {
           <TabsTrigger value="ai-assistant" className="flex items-center space-x-2">
             <Sparkles className="h-4 w-4" />
             <span className="hidden sm:inline">AI</span>
-          </TabsTrigger>
-          <TabsTrigger value="pwa-offline" className="flex items-center space-x-2">
-            <Smartphone className="h-4 w-4" />
-            <span className="hidden sm:inline">PWA</span>
           </TabsTrigger>
           <TabsTrigger value="shortcuts" className="flex items-center space-x-2">
             <Keyboard className="h-4 w-4" />
@@ -764,10 +805,6 @@ export function Settings() {
 
         <TabsContent value="ai-assistant" className="space-y-6">
           <AISettings />
-        </TabsContent>
-
-        <TabsContent value="pwa-offline" className="space-y-6">
-          <PWASettings />
         </TabsContent>
 
         <TabsContent value="shortcuts" className="space-y-6">

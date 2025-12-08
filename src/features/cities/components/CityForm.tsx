@@ -29,6 +29,7 @@ const INDIAN_STATES = [
 
 export function CityForm({ city, onSuccess, onCancel, isModal = false }: CityFormProps) {
   const isEdit = !!city;
+  console.log('city', city);
   const [createCity, { isLoading: isCreating }] = useCreateCityMutation();
   const [updateCity, { isLoading: isUpdating }] = useUpdateCityMutation();
 
@@ -44,7 +45,7 @@ export function CityForm({ city, onSuccess, onCancel, isModal = false }: CityFor
       name: '',
       state: '',
       country: 'India',
-      pincode: '',
+      pinCode: '',
       isActive: true,
     },
   });
@@ -58,7 +59,7 @@ export function CityForm({ city, onSuccess, onCancel, isModal = false }: CityFor
   const onSubmit = async (data: CityFormData) => {
     try {
       if (isEdit && city) {
-        await updateCity({ id: city.id, ...data }).unwrap();
+        await updateCity({ id: city._id, data }).unwrap();
         toast.success('City updated successfully');
       } else {
         await createCity(data).unwrap();
@@ -146,10 +147,10 @@ export function CityForm({ city, onSuccess, onCancel, isModal = false }: CityFor
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="pincode">PIN Code</Label>
+              <Label htmlFor="pinCode">PIN Code</Label>
               <Input
-                id="pincode"
-                {...register('pincode')}
+                id="pinCode"
+                {...register('pinCode')}
                 placeholder="e.g., 400001"
                 maxLength={6}
               />

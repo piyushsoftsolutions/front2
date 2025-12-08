@@ -41,7 +41,7 @@ export function BackendConnectionTest() {
 
     try {
       // Try to ping a simple endpoint (adjust based on your backend)
-      const response = await fetch(`${API_BASE_URL}/api/health`, {
+      const response = await fetch(`${API_BASE_URL}/health`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

@@ -1,18 +1,15 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingCart, Plus, TrendingUp, Package, DollarSign, Calendar, Ship } from 'lucide-react';
+import { ShoppingCart, Plus, TrendingUp, Package, DollarSign, Calendar } from 'lucide-react';
 import { TraditionalCard } from '../../components/TraditionalCard';
 import { Button } from '../../components/ui/button';
 import { PurchasesTable, usePurchases } from '../../features/purchases';
 import { Card } from '../../components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useModuleShortcuts } from '../../hooks/useModuleShortcuts';
 import { ShortcutHint } from '../../components/ShortcutIndicator';
 import { toast } from 'sonner@2.0.3';
 
 export function PurchasesPage() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('domestic');
   const { purchases, isLoading, handleDelete, refetch } = usePurchases();
 
   const handleEdit = (purchase: any) => {
@@ -116,46 +113,19 @@ export function PurchasesPage() {
               Manage your purchase orders and transactions
             </p>
           </div>
+          <Button onClick={() => navigate('/purchases/new')}>
+            <Plus className="h-4 w-4 mr-2" />
+            Add Purchase
+            <ShortcutHint keys={['F2']} />
+          </Button>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="flex items-center justify-between mb-4">
-            <TabsList>
-              <TabsTrigger value="domestic" className="flex items-center gap-2">
-                <Package className="h-4 w-4" />
-                Domestic Purchase
-              </TabsTrigger>
-              <TabsTrigger value="import" className="flex items-center gap-2">
-                <Ship className="h-4 w-4" />
-                Import Purchase
-              </TabsTrigger>
-            </TabsList>
-            
-            <Button onClick={() => navigate('/purchases/new')}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add {activeTab === 'import' ? 'Import' : 'Domestic'} Purchase
-              <ShortcutHint keys={['F2']} />
-            </Button>
-          </div>
-
-          <TabsContent value="domestic">
-            <PurchasesTable
-              purchases={purchases.filter(p => !p.isImport)}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-              isLoading={isLoading}
-            />
-          </TabsContent>
-
-          <TabsContent value="import">
-            <PurchasesTable
-              purchases={purchases.filter(p => p.isImport)}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-              isLoading={isLoading}
-            />
-          </TabsContent>
-        </Tabs>
+        <PurchasesTable
+          purchases={purchases}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+          isLoading={isLoading}
+        />
       </TraditionalCard>
     </div>
   );

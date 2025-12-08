@@ -57,12 +57,17 @@ const authSlice = createSlice({
     },
     logout: (state) => {
       state.user = null;
-      state.token = null;
-      state.company = null;
-      state.division = null;
-      state.isAuthenticated = false;
-      state.authState = 'login';
-      localStorage.removeItem('erpSession');
+			state.token = null;
+			state.company = null;
+			state.division = null;
+			state.isAuthenticated = false;
+			state.authState = "login";
+			localStorage.removeItem("accessToken");
+			localStorage.removeItem("userDetail");
+			localStorage.removeItem("companyDetail");
+			localStorage.removeItem("divisionDetail");
+			localStorage.removeItem("erpToken");
+			localStorage.removeItem("erpSession");
     },
   },
 });

@@ -9,7 +9,7 @@ import { Switch } from '../../../components/ui/switch';
 import { TraditionalCard } from '../../../components/TraditionalCard';
 import { TraditionalHeader } from '../../../components/TraditionalHeader';
 import { ChequePrint, numberToWords } from '../../../components/ChequePrint';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../../../components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/dialog';
 import { Badge } from '../../../components/ui/badge';
 import { toast } from 'sonner@2.0.3';
 import { useModuleShortcuts, useFormNavigation } from '../../../hooks/useModuleShortcuts';
@@ -580,9 +580,6 @@ export function PaymentVoucherEnhanced({ voucherId, onSave, onCancel }: PaymentV
         <DialogContent className="max-w-4xl">
           <DialogHeader>
             <DialogTitle>Print Cheque</DialogTitle>
-            <DialogDescription>
-              Review and print the cheque details.
-            </DialogDescription>
           </DialogHeader>
           <ChequePrint
             payeeName={watchChequeDetails?.favouringName || payeeName}

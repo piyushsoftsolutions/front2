@@ -24,32 +24,35 @@ export const suppliersApi = createApi({
       query: () => '/suppliers?status=active',
       transformResponse: (response: any) => {
         try {
-          // Safely extract data array
-          const suppliers = response?.data || [];
-          
-          // Validate it's an array
-          if (!Array.isArray(suppliers)) {
-            console.warn('Expected suppliers array, got:', typeof suppliers);
-            return [];
-          }
-          
-          // Transform with safe property access
-          return suppliers.map((s: Supplier) => {
-            const city = s.city || '';
-            const state = s.state || '';
-            const description = city && state ? `${s.code || ''} - ${city}, ${state}` : (s.code || '');
-            
-            return {
-              value: s.id,
-              label: s.displayName || s.name || 'Unknown',
-              description: description.trim(),
-              ...s,
-            };
-          });
-        } catch (error) {
-          console.error('Error transforming suppliers options:', error);
-          return [];
-        }
+					// Safely extract data array
+					const suppliers = response?.data || [];
+
+					// Validate it's an array
+					if (!Array.isArray(suppliers)) {
+						console.warn("Expected suppliers array, got:", typeof suppliers);
+						return [];
+					}
+
+					// Transform with safe property access
+					return suppliers.map((s: Supplier) => {
+						const city = s.city || "";
+						const state = s.state || "";
+						const description =
+							city && state
+								? `${s.code || ""} - ${city}, ${state}`
+								: s.code || "";
+
+						return {
+							value: s.id,
+							label: s.displayName || s.name || "Unknown",
+							description: description.trim(),
+							...s,
+						};
+					});
+				} catch (error) {
+					console.error("Error transforming suppliers options:", error);
+					return [];
+				}
       },
       providesTags: ['Suppliers'],
     }),
@@ -85,10 +88,10 @@ export const suppliersApi = createApi({
 });
 
 export const {
-  useGetSuppliersQuery,
-  useGetSupplierByIdQuery,
-  useGetSuppliersOptionsQuery,
-  useCreateSupplierMutation,
-  useUpdateSupplierMutation,
-  useDeleteSupplierMutation,
+	useGetSuppliersQuery,
+	useGetSupplierByIdQuery,
+	useGetSuppliersOptionsQuery,
+	useCreateSupplierMutation,
+	useUpdateSupplierMutation,
+	useDeleteSupplierMutation,
 } = suppliersApi;

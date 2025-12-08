@@ -20,6 +20,7 @@ export function TruckEntry({ onSave, onCancel }: TruckEntryProps) {
   });
 
   const handleSuccess = () => {
+    console.log("handleSuccess called");
     toast.success(isEdit ? 'Truck updated successfully' : 'Truck created successfully');
     navigate('/masters/trucks');
   };

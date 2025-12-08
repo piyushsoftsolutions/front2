@@ -246,235 +246,226 @@ export interface CashBankBookResponse {
 // ==================== API DEFINITION ====================
 
 export const reportsApi = createApi({
-  reducerPath: 'reportsApi',
-  baseQuery: createAuthBaseQuery(),
-  tagTypes: ['Reports'],
-  endpoints: (builder) => ({
-    // ==================== TRIAL BALANCE ====================
-    getTrialBalance: builder.query<TrialBalanceResponse, TrialBalanceFilters>({
-      query: (filters) => ({
-        url: '/reports/trial-balance',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+	reducerPath: "reportsApi",
+	baseQuery: createAuthBaseQuery(),
+	tagTypes: ["Reports"],
+	endpoints: (builder) => ({
+		// ==================== TRIAL BALANCE ====================
+		getTrialBalance: builder.query<TrialBalanceResponse, TrialBalanceFilters>({
+			query: (filters) => ({
+				url: "/reports/trial-balance",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== LEDGER REPORT ====================
-    getLedgerReport: builder.query<LedgerResponse, LedgerFilters>({
-      query: ({ accountId, ...filters }) => ({
-        url: `/reports/ledger/${accountId}`,
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== LEDGER REPORT ====================
+		getLedgerReport: builder.query<LedgerResponse, LedgerFilters>({
+			query: ({ accountId, ...filters }) => ({
+				url: `/reports/ledger/${accountId}`,
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== PROFIT & LOSS ====================
-    getProfitLoss: builder.query<ProfitLossResponse, ProfitLossFilters>({
-      query: (filters) => ({
-        url: '/reports/profit-loss',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== PROFIT & LOSS ====================
+		getProfitLoss: builder.query<ProfitLossResponse, ProfitLossFilters>({
+			query: (filters) => ({
+				url: "/reports/profit-loss",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== BALANCE SHEET ====================
-    getBalanceSheet: builder.query<BalanceSheetResponse, BalanceSheetFilters>({
-      query: (filters) => ({
-        url: '/reports/balance-sheet',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== BALANCE SHEET ====================
+		getBalanceSheet: builder.query<BalanceSheetResponse, BalanceSheetFilters>({
+			query: (filters) => ({
+				url: "/reports/balance-sheet",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== STOCK SUMMARY ====================
-    getStockSummary: builder.query<StockSummaryResponse, StockSummaryFilters>({
-      query: (filters) => ({
-        url: '/reports/stock-summary',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== STOCK SUMMARY ====================
+		getStockSummary: builder.query<StockSummaryResponse, StockSummaryFilters>({
+			query: (filters) => ({
+				url: "/reports/stock-summary",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== GST REPORT ====================
-    getGSTReport: builder.query<GSTReportResponse, GSTReportFilters>({
-      query: (filters) => ({
-        url: '/reports/gst-report',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== GST REPORT ====================
+		getGSTReport: builder.query<GSTReportResponse, GSTReportFilters>({
+			query: (filters) => ({
+				url: "/reports/gst-report",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== OUTSTANDING REPORT ====================
-    getOutstandingReport: builder.query<OutstandingReportResponse, OutstandingReportFilters>({
-      query: (filters) => ({
-        url: '/reports/outstanding',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== OUTSTANDING REPORT ====================
+		getOutstandingReport: builder.query<
+			OutstandingReportResponse,
+			OutstandingReportFilters
+		>({
+			query: (filters) => ({
+				url: "/reports/outstanding",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== DAY BOOK ====================
-    getDayBook: builder.query<DayBookResponse, DayBookFilters>({
-      query: (filters) => ({
-        url: '/reports/day-book',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== DAY BOOK ====================
+		getDayBook: builder.query<DayBookResponse, DayBookFilters>({
+			query: (filters) => ({
+				url: "/reports/day-book",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== CASH/BANK BOOK ====================
-    getCashBankBook: builder.query<CashBankBookResponse, CashBankBookFilters>({
-      query: (filters) => ({
-        url: '/reports/cash-bank-book',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== CASH/BANK BOOK ====================
+		getCashBankBook: builder.query<CashBankBookResponse, CashBankBookFilters>({
+			query: (filters) => ({
+				url: "/reports/cash-bank-book",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== STOCK MOVEMENT ====================
-    getStockMovement: builder.query<any, { itemId: string; fromDate?: string; toDate?: string }>({
-      query: (filters) => ({
-        url: '/reports/stock-movement',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== STOCK MOVEMENT ====================
+		getStockMovement: builder.query<
+			any,
+			{ itemId: string; fromDate?: string; toDate?: string }
+		>({
+			query: (filters) => ({
+				url: "/reports/stock-movement",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== AGEING ANALYSIS ====================
-    getAgeingAnalysis: builder.query<any, { asOnDate?: string; partyType?: string }>({
-      query: (filters) => ({
-        url: '/reports/ageing-analysis',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== AGEING ANALYSIS ====================
+		getAgeingAnalysis: builder.query<
+			any,
+			{ asOnDate?: string; partyType?: string }
+		>({
+			query: (filters) => ({
+				url: "/reports/ageing-analysis",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== SALES REGISTER ====================
-    getSalesRegister: builder.query<any, { fromDate?: string; toDate?: string }>({
-      query: (filters) => ({
-        url: '/reports/sales-register',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== SALES REGISTER ====================
+		getSalesRegister: builder.query<
+			any,
+			{ fromDate?: string; toDate?: string }
+		>({
+			query: (filters) => ({
+				url: "/reports/sales-register",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== PURCHASE REGISTER ====================
-    getPurchaseRegister: builder.query<any, { fromDate?: string; toDate?: string }>({
-      query: (filters) => ({
-        url: '/reports/purchase-register',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== PURCHASE REGISTER ====================
+		getPurchaseRegister: builder.query<
+			any,
+			{ fromDate?: string; toDate?: string }
+		>({
+			query: (filters) => ({
+				url: "/reports/purchase-register",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== TDS REPORT ====================
-    getTDSReport: builder.query<any, { fromDate?: string; toDate?: string; section?: string }>({
-      query: (filters) => ({
-        url: '/reports/tds-report',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== TDS REPORT ====================
+		getTDSReport: builder.query<
+			any,
+			{ fromDate?: string; toDate?: string; section?: string }
+		>({
+			query: (filters) => ({
+				url: "/reports/tds-report",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== TDS PENDENCY REPORT ====================
-    getTDSPendency: builder.query<any, { fromDate?: string; toDate?: string; section?: string; quarter?: string; status?: string }>({
-      query: (filters) => ({
-        url: '/reports/tds-pendency',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== BANK RECONCILIATION ====================
+		getBankReconciliation: builder.query<
+			any,
+			{ accountId: string; asOnDate?: string }
+		>({
+			query: (filters) => ({
+				url: "/reports/bank-reconciliation",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== TDS PAYMENT ====================
-    createTDSPayment: builder.mutation<any, any>({
-      query: (data) => ({
-        url: '/tds/payment',
-        method: 'POST',
-        body: data,
-      }),
-      invalidatesTags: ['Reports'],
-    }),
+		// ==================== COST CENTRE REPORT ====================
+		getCostCentreReport: builder.query<
+			any,
+			{ costCentreId?: string; fromDate?: string; toDate?: string }
+		>({
+			query: (filters) => ({
+				url: "/reports/cost-centre",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    getTDSPayments: builder.query<any, { fromDate?: string; toDate?: string }>({
-      query: (filters) => ({
-        url: '/tds/payments',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== GROUP SUMMARY ====================
+		getGroupSummary: builder.query<
+			any,
+			{ groupId?: string; asOnDate?: string }
+		>({
+			query: (filters) => ({
+				url: "/reports/group-summary",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== TDS RETURN GENERATION ====================
-    generateTDSReturn: builder.mutation<any, any>({
-      query: (data) => ({
-        url: '/tds/generate-return',
-        method: 'POST',
-        body: data,
-      }),
-    }),
+		// ==================== RATIO ANALYSIS ====================
+		getRatioAnalysis: builder.query<any, { asOnDate?: string }>({
+			query: (filters) => ({
+				url: "/reports/ratio-analysis",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    downloadTDSReturn: builder.mutation<any, any>({
-      query: (data) => ({
-        url: '/tds/download-return',
-        method: 'POST',
-        body: data,
-        responseHandler: (response) => response.blob(),
-      }),
-    }),
+		// ==================== CASH FLOW ====================
+		getCashFlow: builder.query<any, { fromDate?: string; toDate?: string }>({
+			query: (filters) => ({
+				url: "/reports/cash-flow",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== BANK RECONCILIATION ====================
-    getBankReconciliation: builder.query<any, { accountId: string; asOnDate?: string }>({
-      query: (filters) => ({
-        url: '/reports/bank-reconciliation',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
+		// ==================== FUND FLOW ====================
+		getFundFlow: builder.query<any, { fromDate?: string; toDate?: string }>({
+			query: (filters) => ({
+				url: "/reports/fund-flow",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
 
-    // ==================== COST CENTRE REPORT ====================
-    getCostCentreReport: builder.query<any, { costCentreId?: string; fromDate?: string; toDate?: string }>({
-      query: (filters) => ({
-        url: '/reports/cost-centre',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
-
-    // ==================== GROUP SUMMARY ====================
-    getGroupSummary: builder.query<any, { groupId?: string; asOnDate?: string }>({
-      query: (filters) => ({
-        url: '/reports/group-summary',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
-
-    // ==================== RATIO ANALYSIS ====================
-    getRatioAnalysis: builder.query<any, { asOnDate?: string }>({
-      query: (filters) => ({
-        url: '/reports/ratio-analysis',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
-
-    // ==================== CASH FLOW ====================
-    getCashFlow: builder.query<any, { fromDate?: string; toDate?: string }>({
-      query: (filters) => ({
-        url: '/reports/cash-flow',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
-
-    // ==================== FUND FLOW ====================
-    getFundFlow: builder.query<any, { fromDate?: string; toDate?: string }>({
-      query: (filters) => ({
-        url: '/reports/fund-flow',
-        params: filters,
-      }),
-      providesTags: ['Reports'],
-    }),
-  }),
+		// ==================== FUND FLOW ====================
+		getUserLogs: builder.query<any, { fromDate?: string; toDate?: string }>({
+			query: (filters) => ({
+				url: "/user-logs",
+				params: filters,
+			}),
+			providesTags: ["Reports"],
+		}),
+	}),
 });
 
 // ==================== EXPORT HOOKS ====================
@@ -536,19 +527,6 @@ export const {
   useGetTDSReportQuery,
   useLazyGetTDSReportQuery,
   
-  // TDS Pendency
-  useGetTDSPendencyQuery,
-  useLazyGetTDSPendencyQuery,
-  
-  // TDS Payment
-  useCreateTDSPaymentMutation,
-  useGetTDSPaymentsQuery,
-  useLazyGetTDSPaymentsQuery,
-  
-  // TDS Return Generation
-  useGenerateTDSReturnMutation,
-  useDownloadTDSReturnMutation,
-  
   // Bank Reconciliation
   useGetBankReconciliationQuery,
   useLazyGetBankReconciliationQuery,
@@ -572,4 +550,7 @@ export const {
   // Fund Flow
   useGetFundFlowQuery,
   useLazyGetFundFlowQuery,
+
+  // User Logs
+  useGetUserLogsQuery,
 } = reportsApi;
