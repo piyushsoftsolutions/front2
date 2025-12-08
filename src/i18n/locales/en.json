@@ -1,0 +1,277 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "filter": "Filter",
+    "export": "Export",
+    "print": "Print",
+    "required": "Required",
+    "optional": "Optional"
+  },
+  "help": {
+    "invoice": {
+      "customer": {
+        "label": "Customer",
+        "title": "Customer Selection",
+        "description": "Select the customer for this invoice. You can search by name or create a new customer if not found.",
+        "tips": [
+          "Use search to quickly find customers",
+          "Create new customer if not in list",
+          "Customer name is required field"
+        ],
+        "example": "Example: Acme Corporation, Tech Solutions Ltd"
+      },
+      "invoiceType": {
+        "label": "Invoice Type",
+        "title": "Domestic vs Export Invoice",
+        "description": "Choose between domestic invoice (within India with GST) or export invoice (foreign customer, zero-rated for GST).",
+        "tips": [
+          "Domestic invoices include GST",
+          "Export invoices are zero-rated",
+          "Additional fields appear for exports"
+        ]
+      },
+      "lineItems": {
+        "label": "Line Items",
+        "title": "Invoice Line Items",
+        "description": "Add products or services with quantity, rate, and tax details. Each line represents one item being sold.",
+        "tips": [
+          "Use Tab to move between fields",
+          "Tax is calculated automatically",
+          "Add multiple items as needed"
+        ],
+        "example": "Product: Widget A, Qty: 10, Rate: ₹100"
+      },
+      "gst": {
+        "label": "GST/Tax",
+        "title": "Tax Calculation",
+        "description": "GST is auto-calculated based on the product tax rate. Common GST rates are 5%, 12%, 18%, and 28%.",
+        "tips": [
+          "IGST for inter-state sales",
+          "CGST+SGST for intra-state",
+          "Export is 0% rated"
+        ]
+      },
+      "portOfLoading": {
+        "label": "Port of Loading",
+        "title": "Export Port of Loading",
+        "description": "Indian port from where goods will be shipped. Required for export documentation and customs clearance.",
+        "example": "Mumbai (INNSA), Chennai (INMAA), Kolkata (INCCU)",
+        "tips": [
+          "Use standard UNLOCODE format",
+          "Required for customs clearance",
+          "Select from dropdown list"
+        ]
+      },
+      "paymentTerms": {
+        "label": "Payment Terms",
+        "title": "Terms & Conditions",
+        "description": "Specify payment terms, delivery conditions, and other contractual clauses that apply to this transaction.",
+        "example": "Net 30 - Payment due within 30 days",
+        "tips": [
+          "Standard terms can be saved as templates",
+          "Include bank details for payment",
+          "Specify late payment penalties if applicable"
+        ]
+      }
+    },
+    "expense": {
+      "date": {
+        "label": "Expense Date",
+        "title": "Transaction Date",
+        "description": "Date when the expense was incurred. This date will be used for accounting period and tax purposes."
+      },
+      "category": {
+        "label": "Category",
+        "title": "Expense Classification",
+        "description": "Select the appropriate category for this expense to help with accurate financial reporting and tax tracking.",
+        "tips": [
+          "Accurate classification helps reporting",
+          "Affects tax deduction eligibility",
+          "Use for budget tracking"
+        ]
+      },
+      "vendor": {
+        "label": "Vendor/Payee",
+        "title": "Who Received Payment",
+        "description": "Name of the supplier, service provider, or person who received this payment.",
+        "example": "Office Depot, Reliance Retail, Amazon India"
+      },
+      "billNumber": {
+        "label": "Bill Number",
+        "title": "Invoice/Receipt Number",
+        "description": "Bill or invoice number from the vendor for reference and reconciliation purposes.",
+        "tips": [
+          "Important for tax audits",
+          "Needed for warranty claims",
+          "Helps track vendor transactions"
+        ]
+      },
+      "description": {
+        "label": "Description",
+        "title": "Expense Details",
+        "description": "Provide additional details about this expense - what was purchased, business purpose, or any special notes.",
+        "tips": [
+          "Good descriptions help future reference",
+          "Include business purpose if needed",
+          "Aids in expense analysis"
+        ]
+      },
+      "amount": {
+        "label": "Base Amount",
+        "title": "Pre-Tax Amount",
+        "description": "Enter the base amount before adding any taxes (GST, VAT, service tax, etc.)",
+        "example": "If total bill is ₹1,180 including 18% GST, enter base as ₹1,000"
+      },
+      "taxAmount": {
+        "label": "Tax Amount",
+        "title": "GST/Tax Component",
+        "description": "Enter the tax amount (GST, VAT, etc.) separately from the base amount.",
+        "tips": [
+          "Leave blank if tax included in base",
+          "Auto-calculates total amount",
+          "Important for input tax credit"
+        ]
+      },
+      "totalAmount": {
+        "label": "Total Amount",
+        "title": "Final Amount",
+        "description": "Auto-calculated total (Base Amount + Tax Amount). This is the final amount that was paid."
+      },
+      "paymentMethod": {
+        "label": "Payment Method",
+        "title": "How Was This Paid",
+        "description": "Select the method that was used to make this payment.",
+        "tips": [
+          "Cash - For petty cash expenses",
+          "Bank Transfer - For larger payments",
+          "UPI - For online payments",
+          "Helps reconcile accounts"
+        ]
+      },
+      "accountName": {
+        "label": "Account Name",
+        "title": "Source Account",
+        "description": "Which bank account or cash account was used for this payment.",
+        "example": "HDFC Bank Current Account, Petty Cash Box"
+      },
+      "reference": {
+        "label": "Reference Number",
+        "title": "Transaction Reference",
+        "description": "Bank transaction ID, UPI reference, cheque number, or any reference number for this payment.",
+        "tips": [
+          "Important for bank reconciliation",
+          "Helps trace transactions",
+          "Keep for audit trail"
+        ]
+      }
+    },
+    "authorization": {
+      "requiresAuth": {
+        "label": "Requires Authorization",
+        "title": "Maker-Checker Approval",
+        "description": "When enabled, all transactions in this series must be approved by designated checkers before posting to accounts.",
+        "tips": [
+          "Use for high-value transactions",
+          "Adds extra security layer",
+          "Reduces fraud risk"
+        ]
+      },
+      "autoRouting": {
+        "label": "Automatic Routing",
+        "title": "Smart Assignment",
+        "description": "System automatically assigns transactions to the correct approvers based on amount ranges and approval levels configured.",
+        "tips": [
+          "Reduces manual work",
+          "Ensures consistent routing",
+          "Faster processing time"
+        ]
+      },
+      "escalationHours": {
+        "label": "Escalation Time (Hours)",
+        "title": "Auto-Escalation",
+        "description": "If a transaction is not approved within this time, it will automatically escalate to the next level or send reminder notifications.",
+        "example": "Recommended: 24-48 hours"
+      },
+      "approvalType": {
+        "label": "Approval Type",
+        "title": "Approval Flow",
+        "description": "Choose how approvals should work at this level.",
+        "tips": [
+          "Sequential: One after another in order",
+          "Parallel: All must approve",
+          "Any One: First to act completes"
+        ]
+      },
+      "minAmount": {
+        "label": "Min Amount",
+        "title": "Minimum Transaction Value",
+        "description": "Transactions above this amount will be routed to this approval level.",
+        "example": "Set to ₹50,000 for transactions ≥ ₹50,000"
+      },
+      "maxAmount": {
+        "label": "Max Amount",
+        "title": "Maximum Transaction Value",
+        "description": "Transactions up to this amount will be routed to this level.",
+        "tips": [
+          "Leave empty for unlimited",
+          "Creates amount-based routing",
+          "Higher amounts need senior approval"
+        ]
+      },
+      "approvers": {
+        "label": "Designated Approvers",
+        "title": "Assign Checkers",
+        "description": "Select users who can approve transactions at this level.",
+        "tips": [
+          "Add multiple approvers for backup",
+          "Only active users receive notifications",
+          "Can add/remove anytime"
+        ]
+      },
+      "series": {
+        "label": "Numbering Series",
+        "title": "Document Series Selection",
+        "description": "Select the numbering series for this transaction. Series determines authorization rules and document numbering.",
+        "tips": [
+          "Shield icon (🛡️) = Authorization required",
+          "Auto-Route badge = Automatic assignment",
+          "Different series for different purposes"
+        ]
+      },
+      "amount": {
+        "label": "Amount",
+        "title": "Transaction Amount",
+        "description": "Enter the total transaction amount. This determines which approval level will review your request.",
+        "tips": [
+          "Amount determines routing",
+          "Watch predicted route update",
+          "Higher amounts may need senior approval"
+        ]
+      },
+      "riskLevel": {
+        "label": "Risk Level",
+        "title": "Transaction Risk Assessment",
+        "description": "Categorize this transaction's risk level to ensure appropriate review and approval.",
+        "tips": [
+          "Low: Routine, standard transactions",
+          "Medium: Regular with moderate risk",
+          "High: Large-value or unusual transactions"
+        ]
+      }
+    }
+  },
+  "modules": {
+    "invoice": "Invoice",
+    "expense": "Expense",
+    "authorization": "Authorization",
+    "dashboard": "Dashboard",
+    "reports": "Reports",
+    "masters": "Masters",
+    "settings": "Settings"
+  }
+}

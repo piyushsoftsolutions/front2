@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartKhata - Offline</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFFBEB 50%, #FEF3C7 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(234, 88, 12, 0.1);
+      padding: 48px 32px;
+      text-align: center;
+      border: 2px solid #FED7AA;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: white;
+      font-weight: bold;
+      box-shadow: 0 4px 16px rgba(234, 88, 12, 0.3);
+    }
+
+    .icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      color: #EA580C;
+      font-size: 32px;
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    p {
+      color: #78716C;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      border-radius: 8px;
+      color: #92400E;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 32px;
+    }
+
+    .status::before {
+      content: '●';
+      color: #F59E0B;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .button {
+      display: inline-block;
+      background: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.4);
+    }
+
+    .button:active {
+      transform: translateY(0);
+    }
+
+    .features {
+      margin-top: 32px;
+      padding-top: 32px;
+      border-top: 1px solid #FED7AA;
+    }
+
+    .feature-list {
+      list-style: none;
+      text-align: left;
+      max-width: 350px;
+      margin: 0 auto;
+    }
+
+    .feature-list li {
+      padding: 12px 0;
+      color: #57534E;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .feature-list li::before {
+      content: '✓';
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: #DCFCE7;
+      color: #15803D;
+      border-radius: 50%;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(234, 88, 12, 0.3);
+      border-top-color: #EA580C;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">SK</div>
+    <div class="icon">📡</div>
+    <h1>You're Offline</h1>
+    <p>
+      SmartKhata is currently offline. Your data is safe and will sync automatically 
+      when your connection is restored.
+    </p>
+    
+    <div class="status">
+      <span class="spinner"></span>
+      Waiting for connection...
+    </div>
+
+    <a href="/" class="button" onclick="location.reload(); return false;">
+      Try Again
+    </a>
+
+    <div class="features">
+      <p style="color: #A8A29E; font-size: 14px; margin-bottom: 16px;">
+        <strong>What works offline:</strong>
+      </p>
+      <ul class="feature-list">
+        <li>View cached invoices and vouchers</li>
+        <li>Create new transactions (will sync later)</li>
+        <li>Access recent reports</li>
+        <li>Browse customer and product data</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Auto-reload when back online
+    window.addEventListener('online', () => {
+      console.log('Connection restored! Reloading...');
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    });
+
+    // Update status
+    function updateStatus() {
+      const status = document.querySelector('.status');
+      if (navigator.onLine) {
+        status.innerHTML = '<span style="color: #15803D;">●</span> Connection restored!';
+        status.style.background = '#DCFCE7';
+        status.style.borderColor = '#BBF7D0';
+        status.style.color = '#15803D';
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
+    }
+
+    // Check connection every 3 seconds
+    setInterval(updateStatus, 3000);
+    
+    // Listen for online event
+    window.addEventListener('online', updateStatus);
+  </script>
+</body>
+</html>
