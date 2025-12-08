@@ -18,7 +18,7 @@ import { useGetPurchaseOrdersQuery } from '../../purchase-orders/api/purchaseOrd
 import { useModuleShortcuts, useFormNavigation } from '../../../hooks/useModuleShortcuts';
 import { useNumberingSeries } from '../../../hooks/useNumberingSeries';
 import { toast } from 'sonner@2.0.3';
-import { Save, X, Copy, Ship } from 'lucide-react';
+import { Save, X, Copy } from 'lucide-react';
 import type { Purchase } from '../../../app/types';
 import { useTerminology } from '../../../hooks/useIndustryConfig';
 
@@ -30,22 +30,6 @@ interface PurchaseFormData {
   billNumber: string;
   billDate: string;
   dueDate?: string;
-  isImport?: boolean; // Flag for import purchase
-  
-  // Import-specific fields (similar to export invoice)
-  portOfLoading?: string;
-  portOfDischarge?: string;
-  countryOfOrigin?: string;
-  shippingTerms?: string;
-  importLicenseNumber?: string;
-  currency?: string;
-  exchangeRate?: number;
-  billOfEntryNumber?: string;
-  billOfEntryDate?: string;
-  customsDuty?: number;
-  vesselFlightNumber?: string;
-  billOfLadingNumber?: string;
-  billOfLadingDate?: string;
   
   // Linking - Optional, can link to Material Receipt OR Purchase Order
   linkType?: 'materialReceipt' | 'purchaseOrder' | 'none';
@@ -115,7 +99,6 @@ export function PurchaseFormEnhanced({ purchase, onSuccess }: PurchaseFormEnhanc
       supplierId: '',
       billNumber: '',
       billDate: new Date().toISOString().split('T')[0],
-      isImport: false,
       linkType: 'none',
       lineItems: [
         {
@@ -187,8 +170,6 @@ export function PurchaseFormEnhanced({ purchase, onSuccess }: PurchaseFormEnhanc
   const watchLinkType = watch('linkType');
   const watchMaterialReceiptId = watch('materialReceiptId');
   const watchPurchaseOrderId = watch('purchaseOrderId');
-  const watchIsImport = watch('isImport');
-  const watchCurrency = watch('currency');
 
   // Account options for purchases
   const accountOptions = [
@@ -449,31 +430,6 @@ export function PurchaseFormEnhanced({ purchase, onSuccess }: PurchaseFormEnhanc
                 )}
               />
             </div>
-
-            <div className="flex items-center space-x-3 pt-6">
-              <Controller
-                name="isImport"
-                control={control}
-                render={({ field }) => (
-                  <div className="flex items-center space-x-3">
-                    <input
-                      type="checkbox"
-                      id="isImport"
-                      checked={field.value}
-                      onChange={(e) => field.onChange(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <Label htmlFor="isImport" className="flex items-center gap-2 cursor-pointer">
-                      <Ship className="h-4 w-4 text-blue-600" />
-                      <span className="font-medium">Import Purchase</span>
-                    </Label>
-                  </div>
-                )}
-              />
-              <span className="text-sm text-muted-foreground">
-                {watchIsImport ? '(Foreign supplier)' : '(Domestic supplier)'}
-              </span>
-            </div>
           </div>
         </TraditionalCard>
 
@@ -604,195 +560,6 @@ export function PurchaseFormEnhanced({ purchase, onSuccess }: PurchaseFormEnhanc
             </div>
           </div>
         </TraditionalCard>
-
-        {/* Import Details - Show only when isImport is checked */}
-        {watchIsImport && (
-          <TraditionalCard title="Import Purchase Details" className="border-2 border-blue-200 bg-blue-50/30">
-            <div className="mb-4 flex items-center gap-2 text-blue-700">
-              <Ship className="h-5 w-5" />
-              <p className="text-sm font-medium">Additional fields for import purchases from outside India</p>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Shipping & Port Details */}
-              <div>
-                <Label htmlFor="portOfLoading">Port of Loading</Label>
-                <Input
-                  id="portOfLoading"
-                  {...register('portOfLoading')}
-                  placeholder="e.g., Shanghai Port"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="portOfDischarge">Port of Discharge</Label>
-                <Input
-                  id="portOfDischarge"
-                  {...register('portOfDischarge')}
-                  placeholder="e.g., JNPT Mumbai"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="countryOfOrigin">Country of Origin</Label>
-                <Input
-                  id="countryOfOrigin"
-                  {...register('countryOfOrigin')}
-                  placeholder="e.g., China, USA"
-                />
-              </div>
-
-              {/* Shipping Terms & Transport */}
-              <div>
-                <Label htmlFor="shippingTerms">Shipping Terms (Incoterms)</Label>
-                <Controller
-                  name="shippingTerms"
-                  control={control}
-                  render={({ field }) => (
-                    <Autocomplete
-                      value={field.value || ''}
-                      onChange={field.onChange}
-                      options={[
-                        { value: 'FOB', label: 'FOB - Free on Board' },
-                        { value: 'CIF', label: 'CIF - Cost, Insurance & Freight' },
-                        { value: 'CFR', label: 'CFR - Cost and Freight' },
-                        { value: 'EXW', label: 'EXW - Ex Works' },
-                        { value: 'DDP', label: 'DDP - Delivered Duty Paid' },
-                        { value: 'DAP', label: 'DAP - Delivered at Place' },
-                      ]}
-                      placeholder="Select Incoterm"
-                    />
-                  )}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="vesselFlightNumber">Vessel/Flight Number</Label>
-                <Input
-                  id="vesselFlightNumber"
-                  {...register('vesselFlightNumber')}
-                  placeholder="e.g., MSC GAIA / AI-191"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="importLicenseNumber">Import License Number</Label>
-                <Input
-                  id="importLicenseNumber"
-                  {...register('importLicenseNumber')}
-                  placeholder="IEC/Import License No."
-                />
-              </div>
-
-              {/* Bill of Lading Details */}
-              <div>
-                <Label htmlFor="billOfLadingNumber">Bill of Lading (B/L) Number</Label>
-                <Input
-                  id="billOfLadingNumber"
-                  {...register('billOfLadingNumber')}
-                  placeholder="B/L Number"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="billOfLadingDate">B/L Date</Label>
-                <Controller
-                  name="billOfLadingDate"
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      type="date"
-                      {...field}
-                      value={field.value || ''}
-                    />
-                  )}
-                />
-              </div>
-
-              {/* Currency & Exchange */}
-              <div>
-                <Label htmlFor="currency">Foreign Currency</Label>
-                <Controller
-                  name="currency"
-                  control={control}
-                  render={({ field }) => (
-                    <Autocomplete
-                      value={field.value || ''}
-                      onChange={field.onChange}
-                      options={[
-                        { value: 'USD', label: 'USD - US Dollar' },
-                        { value: 'EUR', label: 'EUR - Euro' },
-                        { value: 'GBP', label: 'GBP - British Pound' },
-                        { value: 'CNY', label: 'CNY - Chinese Yuan' },
-                        { value: 'JPY', label: 'JPY - Japanese Yen' },
-                        { value: 'AED', label: 'AED - UAE Dirham' },
-                        { value: 'SGD', label: 'SGD - Singapore Dollar' },
-                      ]}
-                      placeholder="Select currency"
-                    />
-                  )}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="exchangeRate">Exchange Rate</Label>
-                <Input
-                  id="exchangeRate"
-                  type="number"
-                  step="0.0001"
-                  {...register('exchangeRate', { valueAsNumber: true })}
-                  placeholder="e.g., 83.25 (for USD to INR)"
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  1 {watchCurrency || 'Foreign Currency'} = ? INR
-                </p>
-              </div>
-
-              {/* Customs & Bill of Entry */}
-              <div>
-                <Label htmlFor="billOfEntryNumber">Bill of Entry Number</Label>
-                <Input
-                  id="billOfEntryNumber"
-                  {...register('billOfEntryNumber')}
-                  placeholder="Customs B/E Number"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="billOfEntryDate">Bill of Entry Date</Label>
-                <Controller
-                  name="billOfEntryDate"
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      type="date"
-                      {...field}
-                      value={field.value || ''}
-                    />
-                  )}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="customsDuty">Customs Duty Amount (₹)</Label>
-                <Input
-                  id="customsDuty"
-                  type="number"
-                  step="0.01"
-                  {...register('customsDuty', { valueAsNumber: true })}
-                  placeholder="Total customs duty paid"
-                />
-              </div>
-            </div>
-
-            <div className="mt-4 p-3 bg-blue-100 rounded-lg border border-blue-200">
-              <p className="text-sm text-blue-800">
-                <strong>Note:</strong> These import details are required for customs clearance, duty calculation, 
-                and compliance with DGFT (Directorate General of Foreign Trade) regulations.
-              </p>
-            </div>
-          </TraditionalCard>
-        )}
 
         {/* Line Items with Enhanced Features */}
         <TraditionalCard title="Purchase Line Items">

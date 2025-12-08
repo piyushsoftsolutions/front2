@@ -28,7 +28,8 @@ import type { City } from '../types/cityTypes';
 
 export function CitiesTable() {
   const navigate = useNavigate();
-  const { data: cities = [], isLoading } = useGetCitiesQuery();
+  const { data: citiesData, isLoading } = useGetCitiesQuery();
+  const cities = citiesData?.cities || [];
   const [deleteCity] = useDeleteCityMutation();
   const [searchTerm, setSearchTerm] = useState('');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -53,7 +54,7 @@ export function CitiesTable() {
   const handleDeleteConfirm = async () => {
     if (cityToDelete) {
       try {
-        await deleteCity(cityToDelete.id).unwrap();
+        await deleteCity(cityToDelete._id).unwrap();
         toast.success('City deleted successfully');
         setDeleteDialogOpen(false);
         setCityToDelete(null);
@@ -109,7 +110,7 @@ export function CitiesTable() {
                     <TableCell className="font-medium">{city.name}</TableCell>
                     <TableCell>{city.state}</TableCell>
                     <TableCell>{city.country}</TableCell>
-                    <TableCell className="font-mono">{city.pincode || '-'}</TableCell>
+                    <TableCell className="font-mono">{city.pinCode || '-'}</TableCell>
                     <TableCell>
                       <Badge variant={city.isActive ? 'default' : 'secondary'}>
                         {city.isActive ? 'Active' : 'Inactive'}
@@ -120,7 +121,7 @@ export function CitiesTable() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleEdit(city.id)}
+                          onClick={() => handleEdit(city._id)}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -146,7 +147,8 @@ export function CitiesTable() {
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the city "{cityToDelete?.name}".
+              This will permanently delete the city.
+              {/* "{cityToDelete?.name}" */}
               This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

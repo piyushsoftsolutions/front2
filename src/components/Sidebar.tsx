@@ -39,9 +39,9 @@ import {
   ArrowLeftRight,
   MessageSquare,
   Shield,
-  Send,
   Ship,
-  CreditCard
+  CreditCard,
+  Send,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";

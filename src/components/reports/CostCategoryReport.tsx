@@ -16,7 +16,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { DatePicker } from '../ui/date-picker';
-import React from 'react';
+
 
 interface CostCategoryReportProps {
   onClose: () => void;
@@ -264,11 +264,7 @@ export function CostCategoryReport({ onClose }: CostCategoryReportProps) {
             </Badge>
           </td>
         </tr>
-        {hasChildren && isExpanded && category.children!.map(child => (
-          <React.Fragment key={child.id}>
-            {renderCategoryRow(child)}
-          </React.Fragment>
-        ))}
+        {hasChildren && isExpanded && category.children!.map(child => renderCategoryRow(child))}
       </>
     );
   };

@@ -9,7 +9,7 @@ export function TDSPage() {
   };
 
   const handleEditTDS = (tds: any) => {
-    navigate(`/masters/tds/${tds.id}/edit`);
+    navigate(`/masters/tds/${tds._id}/edit`);
   };
 
   const handleDeleteTDS = (id: string) => {

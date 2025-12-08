@@ -15,37 +15,37 @@ import { ShortcutHint } from '../../components/ShortcutIndicator';
 export function SuppliersPage() {
   const navigate = useNavigate();
   const { supplierLabel } = useTerminology();
-  const { data: suppliers = [], isLoading, refetch } = useGetSuppliersQuery();
+  const { data: suppliersData, isLoading, refetch } = useGetSuppliersQuery();
+    const suppliers = suppliersData?.suppliers || [];
   const [deleteSupplier] = useDeleteSupplierMutation();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [supplierToDelete, setSupplierToDelete] = useState<Supplier | null>(null);
+	const [supplierToDeleteId, setSupplierToDeleteId] = useState<Supplier | null>(
+		null
+	);
 
-  const handleEdit = (supplier: Supplier) => {
-    navigate(`/masters/suppliers/${supplier.id}/edit`);
-  };
+	const handleEdit = (supplier: Supplier) => {
+		navigate(`/masters/suppliers/${supplier._id}/edit`);
+	};
 
-  const handleDeleteClick = (supplierId: string) => {
-    const supplier = suppliers.find((s: Supplier) => s.id === supplierId);
-    if (supplier) {
-      setSupplierToDelete(supplier);
-      setDeleteDialogOpen(true);
-    }
-  };
+	const handleDeleteClick = (supplierId: string) => {
+		setSupplierToDeleteId(supplierId);
+		setDeleteDialogOpen(true);
+	};
 
-  const handleDelete = async () => {
-    if (!supplierToDelete) return;
+	const handleDelete = async () => {
+		if (!supplierToDeleteId) return;
 
-    try {
-      await deleteSupplier(supplierToDelete.id).unwrap();
-      toast.success(`${supplierLabel} deleted successfully`);
-      setDeleteDialogOpen(false);
-      setSupplierToDelete(null);
-      refetch();
-    } catch (error) {
-      toast.error(`Failed to delete ${supplierLabel.toLowerCase()}`);
-      console.error(`Error deleting ${supplierLabel.toLowerCase()}:`, error);
-    }
-  };
+		try {
+			await deleteSupplier(supplierToDeleteId).unwrap();
+			toast.success(`${supplierLabel} deleted successfully`);
+			setDeleteDialogOpen(false);
+			setSupplierToDeleteId(null);
+			refetch();
+		} catch (error) {
+			toast.error(`Failed to delete ${supplierLabel.toLowerCase()}`);
+			console.error(`Error deleting ${supplierLabel.toLowerCase()}:`, error);
+		}
+	};
 
   // Calculate stats
   const activeSuppliers = suppliers.filter((s: Supplier) => s.isActive !== false).length;
@@ -89,7 +89,7 @@ export function SuppliersPage() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{suppliers.length}</div>
+              <div className="text-2xl font-bold">{suppliersData?.meta?.total}</div>
               <p className="text-xs text-muted-foreground">
                 All {supplierLabel.toLowerCase()}s
               </p>

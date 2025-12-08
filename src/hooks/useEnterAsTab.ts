@@ -6,19 +6,19 @@ interface UseEnterAsTabOptions {
    * @default true
    */
   enabled?: boolean;
-
+  
   /**
    * CSS selector for the container to apply this behavior to
    * @default 'form' - applies to all forms
    */
   containerSelector?: string;
-
+  
   /**
    * Elements to exclude from Enter as Tab behavior
    * @default ['TEXTAREA', 'BUTTON']
    */
   excludeElements?: string[];
-
+  
   /**
    * Additional class names to exclude
    * @default ['autocomplete', 'combobox']
@@ -60,7 +60,7 @@ export function useEnterAsTab(options: UseEnterAsTabOptions = {}) {
       if (e.key !== 'Enter') return;
 
       const target = e.target as HTMLElement;
-
+      
       // Skip if target is not an input element
       if (!target || !(target instanceof HTMLElement)) return;
 
@@ -73,7 +73,7 @@ export function useEnterAsTab(options: UseEnterAsTabOptions = {}) {
       }
 
       // Exclude elements with specific classes
-      const hasExcludedClass = excludeClasses.some(className =>
+      const hasExcludedClass = excludeClasses.some(className => 
         target.classList.contains(className)
       );
       if (hasExcludedClass) {
@@ -104,7 +104,7 @@ export function useEnterAsTab(options: UseEnterAsTabOptions = {}) {
         // If we're inside a popover (like calendar), don't move focus
         return;
       }
-
+      
       // IMPORTANT: Check if there's an autocomplete dropdown open
       // Look for the dropdown div that appears when autocomplete is active
       const parentContainer = target.closest('div');
@@ -138,28 +138,28 @@ export function useEnterAsTab(options: UseEnterAsTabOptions = {}) {
 
       // Find next focusable element
       let nextIndex = currentIndex + 1;
-
+      
       // Loop to find next valid element (skip hidden/invisible ones)
       while (nextIndex < focusableArray.length) {
         const nextElement = focusableArray[nextIndex];
-
+        
         // Check if element is visible
         if (
           nextElement.offsetParent !== null && // Element is visible
           !nextElement.hasAttribute('data-no-enter-tab') // Not excluded
         ) {
           nextElement.focus();
-
+          
           // If it's an input, select all text for easy replacement
-          if (nextElement instanceof HTMLInputElement &&
-            nextElement.type !== 'checkbox' &&
-            nextElement.type !== 'radio') {
+          if (nextElement instanceof HTMLInputElement && 
+              nextElement.type !== 'checkbox' && 
+              nextElement.type !== 'radio') {
             nextElement.select();
           }
-
+          
           break;
         }
-
+        
         nextIndex++;
       }
 
@@ -198,6 +198,6 @@ export function withEnterAsTab<P extends object>(
 ) {
   return function ComponentWithEnterAsTab(props: P) {
     useEnterAsTab(options);
-    return <Component { ...props } />;
+    return <Component {...props} />;
   };
 }

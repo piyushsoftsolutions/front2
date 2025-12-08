@@ -46,8 +46,8 @@ export function BrokerEntry({ onSave, onCancel }: BrokerEntryProps) {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center gap-4">
+		<div className="p-6 space-y-6">
+			{/* <div className="flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={handleCancel}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
@@ -57,13 +57,13 @@ export function BrokerEntry({ onSave, onCancel }: BrokerEntryProps) {
             {isEdit ? 'Update broker details' : 'Create a new broker'}
           </p>
         </div>
-      </div>
+      </div> */}
 
-      <BrokerForm
-        broker={broker}
-        onSuccess={handleSuccess}
-        onCancel={handleCancel}
-      />
-    </div>
-  );
+			<BrokerForm
+				broker={broker}
+				onSuccess={handleSuccess}
+				onCancel={handleCancel}
+			/>
+		</div>
+	);
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '../../../components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../../components/ui/dialog';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { Label } from '../../../components/ui/label';
@@ -159,9 +159,9 @@ export function GenerateProductionDialog({
             <Scissors className="h-5 w-5 text-blue-600" />
             Generate Garment Production from Sales Order
           </DialogTitle>
-          <DialogDescription>
+          <p className="text-sm text-muted-foreground mt-2">
             Sales Order: <strong>{salesOrder.orderNumber}</strong> | Customer: <strong>{salesOrder.customerName}</strong>
-          </DialogDescription>
+          </p>
         </DialogHeader>
 
         <Tabs defaultValue="configure" className="w-full">

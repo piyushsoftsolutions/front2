@@ -1,8 +1,8 @@
 import { forwardRef } from 'react';
-import { 
-  getSavedTemplate, 
-  getColorValue, 
-  formatCurrency, 
+import {
+  getSavedTemplate,
+  getColorValue,
+  formatCurrency,
   numberToWords,
   getCompanyDetails,
   getTermsAndConditions,
@@ -58,7 +58,7 @@ export interface InvoiceData {
   roundOff?: number;
   grandTotal: number;
   notes?: string;
-  
+
   // Bank Cheque specific fields
   chequeNumber?: string;
   chequeDate?: string;
@@ -66,7 +66,7 @@ export interface InvoiceData {
   amount?: number;
   micrCode?: string;
   accountHolderName?: string;
-  
+
   // RTGS specific fields
   remitterName?: string;
   remitterAccountNumber?: string;
@@ -121,7 +121,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
   // Function to replace template variables with actual data
   const replaceTemplateVariables = (html: string): string => {
     if (!html) return '';
-    
+
     // Generate items HTML
     const itemsHTML = data.items.map((item, index) => `
       <tr>
@@ -175,7 +175,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
       .replace(/\{\{amountInWords\}\}/g, numberToWords(data.grandTotal))
       .replace(/\{\{notes\}\}/g, data.notes || '')
       .replace(/\{\{termsAndConditions\}\}/g, terms.map((term, i) => `<li>${term}</li>`).join(''));
-    
+
     // Bank Cheque specific variables
     if (data.documentType === 'bank-cheque') {
       result = result
@@ -187,7 +187,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
         .replace(/\{\{micrCode\}\}/g, data.micrCode || '400002002')
         .replace(/\{\{accountHolderName\}\}/g, data.accountHolderName || company.name);
     }
-    
+
     // RTGS Form specific variables
     if (data.documentType === 'rtgs-form') {
       result = result
@@ -213,7 +213,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
         .replace(/\{\{email\}\}/g, data.email || company.email)
         .replace(/\{\{signatureDate\}\}/g, data.signatureDate || new Date().toLocaleDateString('en-IN'));
     }
-    
+
     return result;
   };
 
@@ -231,7 +231,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
             .no-print { display: none !important; }
           }
         `}</style>
-        
+
         <div style={{ fontFamily: template.fontFamily, fontSize }}>
           {/* Classic Header */}
           <div style={{ border: '4px double #000', padding: '1.5rem', marginBottom: '1.5rem' }}>
@@ -715,7 +715,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
   // CUSTOM TEMPLATE - Render user-defined HTML/CSS
   if (template.template === 'custom') {
     const customHTML = template.customHeader || template.customFooter || '';
-    
+
     // If no custom HTML is provided, show a placeholder
     if (!customHTML) {
       return (
@@ -730,7 +730,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
               .no-print { display: none !important; }
             }
           `}</style>
-          
+
           <div style={{ fontFamily: template.fontFamily, fontSize, padding: '3rem', textAlign: 'center', color: '#6b7280' }}>
             <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Custom Template</h2>
             <p>Please configure your custom HTML template in Settings → Print Templates</p>
@@ -745,7 +745,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
     // Build the complete custom document
     const headerHTML = replaceTemplateVariables(template.customHeader || '');
     const footerHTML = replaceTemplateVariables(template.customFooter || '');
-    
+
     // Default body template if none provided
     const defaultBodyHTML = `
       <div style="margin: 2rem 0;">
@@ -799,7 +799,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
           }
           ${template.customCSS || ''}
         `}</style>
-        
+
         <div style={{ fontFamily: template.fontFamily, fontSize }}>
           {/* Custom Header */}
           {headerHTML && (

@@ -4,10 +4,10 @@
  */
 
 // Set to true to use mock data (no backend required)
-export const USE_MOCK_DATA = true;
+export const USE_MOCK_DATA = false;
 
 // Backend API Base URL (only used when USE_MOCK_DATA is false)
-export const API_BASE_URL = USE_MOCK_DATA ? '' : 'http://192.168.1.5:3000';
+export const API_BASE_URL = USE_MOCK_DATA ? '' : import.meta.env.VITE_API_BASE_URL || "http://192.168.1.2:5000/api";
 
 // API Endpoints
 export const API_ENDPOINTS = {

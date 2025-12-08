@@ -158,7 +158,7 @@ export function AppRoutes() {
     <Routes>
       {/* Landing Page - Public */}
       <Route path="/" element={<LandingPage />} />
-      
+
       {/* Auth routes - no MainLayout */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/select-company" element={
@@ -211,9 +211,10 @@ export function AppRoutes() {
         <Route path="/bank-limit-compliance" element={<BankLimitCompliance />} />
         <Route path="/compliance-reports" element={<ComplianceReports />} />
         <Route path="/settings" element={<SettingsPage />} />
-        
+
         {/* TDS Management */}
         <Route path="/tds-management" element={<TDSManagementPage />} />
+
         
         {/* Sales & Invoicing */}
         <Route path="/invoices" element={<InvoicesPage />} />

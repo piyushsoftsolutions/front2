@@ -12,35 +12,36 @@ import { ShortcutHint } from '../../components/ShortcutIndicator';
 
 export function ProductsPage() {
   const navigate = useNavigate();
-  const { data: products = [], isLoading, refetch } = useGetProductsQuery();
-  const [deleteProduct] = useDeleteProductMutation();
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [productToDelete, setProductToDelete] = useState<any>(null);
+	const { data: productsData, isLoading, refetch } = useGetProductsQuery();
+	const products = productsData?.products || [];
+	const [deleteProduct] = useDeleteProductMutation();
+	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+	const [productToDelete, setProductToDelete] = useState<any>(null);
 
-  const handleEdit = (product: any) => {
-    navigate(`/products/${product.id}/edit`);
-  };
+	const handleEdit = (product: any) => {
+		navigate(`/products/${product._id}/edit`);
+	};
 
   const handleDeleteClick = (productId: string) => {
-    const product = products.find((p: any) => p.id === productId);
-    setProductToDelete(product);
-    setDeleteDialogOpen(true);
-  };
+		// const product = products.find((p: any) => p._id === productId);
+		setProductToDelete(productId);
+		setDeleteDialogOpen(true);
+	};
 
-  const handleDelete = async () => {
-    if (!productToDelete) return;
+	const handleDelete = async () => {
+		if (!productToDelete) return;
 
-    try {
-      await deleteProduct(productToDelete.id).unwrap();
-      toast.success('Product deleted successfully');
-      setDeleteDialogOpen(false);
-      setProductToDelete(null);
-      refetch();
-    } catch (error) {
-      toast.error('Failed to delete product');
-      console.error('Error deleting product:', error);
-    }
-  };
+		try {
+			await deleteProduct(productToDelete).unwrap();
+			toast.success("Product deleted successfully");
+			setDeleteDialogOpen(false);
+			setProductToDelete(null);
+			refetch();
+		} catch (error) {
+			toast.error("Failed to delete product");
+			console.error("Error deleting product:", error);
+		}
+	};
 
   // Calculate stats
   const activeProducts = products.filter((p: any) => p.isActive !== false).length;
@@ -90,7 +91,7 @@ export function ProductsPage() {
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{products.length}</div>
+            <div className="text-2xl font-bold">{productsData?.meta?.total}</div>
             <p className="text-xs text-muted-foreground">
               {activeProducts} active
             </p>

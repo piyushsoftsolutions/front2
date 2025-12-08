@@ -35,8 +35,6 @@ import {
   Edit2,
   Layout,
   Check,
-  CreditCard,
-  Building2,
 } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 
@@ -78,8 +76,6 @@ const documentTypes = [
   { id: 'payment-voucher', name: 'Payment Voucher', icon: FileText },
   { id: 'credit-note', name: 'Credit Note', icon: FileText },
   { id: 'debit-note', name: 'Debit Note', icon: FileText },
-  { id: 'bank-cheque', name: 'Bank Cheque', icon: CreditCard },
-  { id: 'rtgs-form', name: 'RTGS Form', icon: Building2 },
 ];
 
 const templateStyles = [
@@ -87,7 +83,7 @@ const templateStyles = [
   { id: 'modern', name: 'Modern', description: 'Clean contemporary with gradients' },
   { id: 'minimal', name: 'Minimal', description: 'Simple elegant no-frills design' },
   { id: 'detailed', name: 'Detailed', description: 'Comprehensive with all information' },
-  { id: 'custom', name: '✨ Custom HTML', description: 'Edit HTML/CSS for unlimited customization' },
+  { id: 'custom', name: 'Custom', description: 'Fully customizable template' },
 ];
 
 const defaultTemplate: PrintTemplate = {
@@ -120,297 +116,6 @@ export function PrintTemplateSettings() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const loadCompleteExample = () => {
-    // Bank Cheque Template
-    if (selectedDocType === 'bank-cheque') {
-      const chequeHeader = `<div style="border: 3px solid #000; padding: 0; background: #f9f9f9; font-family: 'Courier New', monospace;">
-  <div style="border-bottom: 2px solid #000; padding: 10px 20px; background: white; display: flex; justify-content: space-between; align-items: center;">
-    <div>
-      <h3 style="margin: 0; font-size: 18px; font-weight: bold;">{{bankName}}</h3>
-      <p style="margin: 3px 0 0 0; font-size: 11px;">{{bankBranch}} Branch</p>
-    </div>
-    <div style="text-align: right;">
-      <p style="margin: 0; font-size: 10px;">IFSC: {{ifscCode}}</p>
-      <p style="margin: 3px 0 0 0; font-size: 10px;">MICR: {{micrCode}}</p>
-    </div>
-  </div>
-  
-  <div style="padding: 30px 40px; background: white;">
-    <div style="display: flex; justify-content: space-between; margin-bottom: 25px;">
-      <div style="font-size: 12px;">
-        <strong>Cheque No:</strong> {{chequeNumber}}
-      </div>
-      <div style="font-size: 13px; border-bottom: 1px solid #000; padding-bottom: 2px;">
-        <strong>Date:</strong> <span style="margin-left: 20px;">{{chequeDate}}</span>
-      </div>
-    </div>
-    
-    <div style="margin: 25px 0;">
-      <div style="font-size: 13px; margin-bottom: 8px;"><strong>PAY</strong></div>
-      <div style="border-bottom: 2px solid #000; padding: 8px 0; font-size: 15px; font-weight: bold;">
-        {{payeeName}}
-      </div>
-    </div>
-    
-    <div style="margin: 25px 0;">
-      <div style="display: flex; align-items: center; gap: 15px;">
-        <strong style="font-size: 13px;">Rs.</strong>
-        <div style="flex: 1; border-bottom: 2px solid #000; padding: 10px 0; font-size: 16px; font-weight: bold; text-align: center;">
-          {{amountInWords}}
-        </div>
-      </div>
-    </div>
-    
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px;">
-      <div></div>
-      <div style="text-align: center; border: 2px solid #000; padding: 12px 30px; font-size: 20px; font-weight: bold; background: #fffef7;">
-        ₹ {{amount}}
-      </div>
-    </div>
-  </div>
-</div>`;
-      
-      const chequeFooter = `<div style="border: 3px solid #000; border-top: none; padding: 15px 40px; background: white; font-family: 'Courier New', monospace;">
-  <div style="display: flex; justify-content: space-between; align-items: end;">
-    <div style="font-size: 11px; color: #666;">
-      <p style="margin: 3px 0;">Account No: {{accountNumber}}</p>
-      <p style="margin: 3px 0;">Account Holder: {{accountHolderName}}</p>
-    </div>
-    <div style="text-align: center; border-top: 2px solid #000; padding-top: 5px; width: 200px;">
-      <strong style="font-size: 12px;">Authorized Signature</strong>
-    </div>
-  </div>
-  
-  <div style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ccc; font-size: 10px; color: #999; text-align: center;">
-    ⚠ This cheque is valid for 3 months from the date of issue | Please do not fold or staple
-  </div>
-</div>`;
-
-      const chequeCSS = `body { background: #f0f0f0; }
-@media print { 
-  body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } 
-}`;
-
-      handleTemplateChange('customHeader', chequeHeader);
-      handleTemplateChange('customFooter', chequeFooter);
-      handleTemplateChange('customCSS', chequeCSS);
-      toast.success('Bank Cheque template loaded!');
-      return;
-    }
-
-    // RTGS Form Template
-    if (selectedDocType === 'rtgs-form') {
-      const rtgsHeader = `<div style="border: 3px solid #003d82; background: white; font-family: Arial, sans-serif;">
-  <div style="background: linear-gradient(135deg, #003d82 0%, #0056b3 100%); color: white; padding: 20px; text-align: center;">
-    <h2 style="margin: 0; font-size: 24px; font-weight: bold;">RTGS / NEFT TRANSACTION FORM</h2>
-    <p style="margin: 8px 0 0 0; font-size: 13px; opacity: 0.9;">Real Time Gross Settlement</p>
-  </div>
-  
-  <div style="padding: 30px;">
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 30px;">
-      <div style="background: #f8f9fa; padding: 20px; border-left: 4px solid #003d82;">
-        <h3 style="margin: 0 0 15px 0; color: #003d82; font-size: 16px; border-bottom: 2px solid #003d82; padding-bottom: 8px;">📤 REMITTER DETAILS (From)</h3>
-        <div style="margin: 8px 0;">
-          <strong style="color: #555; font-size: 11px;">Account Holder Name:</strong>
-          <p style="margin: 3px 0 0 0; font-size: 14px;">{{remitterName}}</p>
-        </div>
-        <div style="margin: 8px 0;">
-          <strong style="color: #555; font-size: 11px;">Account Number:</strong>
-          <p style="margin: 3px 0 0 0; font-size: 14px; font-family: monospace;">{{remitterAccountNumber}}</p>
-        </div>
-        <div style="margin: 8px 0;">
-          <strong style="color: #555; font-size: 11px;">Bank & Branch:</strong>
-          <p style="margin: 3px 0 0 0; font-size: 13px;">{{remitterBank}}</p>
-          <p style="margin: 2px 0 0 0; font-size: 12px; color: #666;">{{remitterBranch}}</p>
-        </div>
-        <div style="margin: 8px 0;">
-          <strong style="color: #555; font-size: 11px;">IFSC Code:</strong>
-          <p style="margin: 3px 0 0 0; font-size: 14px; font-family: monospace; font-weight: bold;">{{remitterIFSC}}</p>
-        </div>
-      </div>
-      
-      <div style="background: #f0f8ff; padding: 20px; border-left: 4px solid #28a745;">
-        <h3 style="margin: 0 0 15px 0; color: #28a745; font-size: 16px; border-bottom: 2px solid #28a745; padding-bottom: 8px;">📥 BENEFICIARY DETAILS (To)</h3>
-        <div style="margin: 8px 0;">
-          <strong style="color: #555; font-size: 11px;">Account Holder Name:</strong>
-          <p style="margin: 3px 0 0 0; font-size: 14px;">{{beneficiaryName}}</p>
-        </div>
-        <div style="margin: 8px 0;">
-          <strong style="color: #555; font-size: 11px;">Account Number:</strong>
-          <p style="margin: 3px 0 0 0; font-size: 14px; font-family: monospace;">{{beneficiaryAccountNumber}}</p>
-        </div>
-        <div style="margin: 8px 0;">
-          <strong style="color: #555; font-size: 11px;">Bank & Branch:</strong>
-          <p style="margin: 3px 0 0 0; font-size: 13px;">{{beneficiaryBank}}</p>
-          <p style="margin: 2px 0 0 0; font-size: 12px; color: #666;">{{beneficiaryBranch}}</p>
-        </div>
-        <div style="margin: 8px 0;">
-          <strong style="color: #555; font-size: 11px;">IFSC Code:</strong>
-          <p style="margin: 3px 0 0 0; font-size: 14px; font-family: monospace; font-weight: bold;">{{beneficiaryIFSC}}</p>
-        </div>
-      </div>
-    </div>
-    
-    <div style="background: linear-gradient(to right, #fffbeb, #fef3c7); border: 2px solid #f59e0b; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
-      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; align-items: center;">
-        <div>
-          <p style="margin: 0; font-size: 11px; color: #92400e; font-weight: bold;">TRANSFER AMOUNT</p>
-          <p style="margin: 5px 0 0 0; font-size: 28px; font-weight: bold; color: #78350f;">₹ {{transferAmount}}</p>
-        </div>
-        <div>
-          <p style="margin: 0; font-size: 11px; color: #92400e; font-weight: bold;">TRANSACTION TYPE</p>
-          <p style="margin: 5px 0 0 0; font-size: 16px; font-weight: bold; color: #78350f;">{{transactionType}}</p>
-        </div>
-        <div>
-          <p style="margin: 0; font-size: 11px; color: #92400e; font-weight: bold;">TRANSACTION DATE</p>
-          <p style="margin: 5px 0 0 0; font-size: 16px; font-weight: bold; color: #78350f;">{{transactionDate}}</p>
-        </div>
-      </div>
-    </div>
-    
-    <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
-      <strong style="font-size: 12px; color: #555;">Amount in Words:</strong>
-      <p style="margin: 5px 0 0 0; font-size: 15px; font-weight: bold; text-transform: uppercase;">{{amountInWords}} ONLY</p>
-    </div>
-    
-    <div style="background: white; border: 1px solid #ddd; border-radius: 6px; padding: 15px;">
-      <strong style="font-size: 12px; color: #555;">Purpose / Remarks:</strong>
-      <p style="margin: 5px 0 0 0; font-size: 13px;">{{purpose}}</p>
-    </div>
-  </div>
-</div>`;
-
-      const rtgsFooter = `<div style="border: 3px solid #003d82; border-top: 1px solid #ddd; background: white; padding: 25px 30px;">
-  <div style="display: flex; justify-content: space-between; gap: 30px; margin-bottom: 20px;">
-    <div style="flex: 1;">
-      <div style="background: #f0f8ff; padding: 15px; border-radius: 6px;">
-        <p style="margin: 0; font-size: 11px; color: #003d82; font-weight: bold;">TRANSACTION REFERENCE</p>
-        <p style="margin: 5px 0 0 0; font-size: 16px; font-weight: bold; font-family: monospace;">{{referenceNumber}}</p>
-      </div>
-    </div>
-    <div style="flex: 1;">
-      <div style="background: #f0f8ff; padding: 15px; border-radius: 6px;">
-        <p style="margin: 0; font-size: 11px; color: #003d82; font-weight: bold;">UTR NUMBER</p>
-        <p style="margin: 5px 0 0 0; font-size: 16px; font-weight: bold; font-family: monospace;">{{utrNumber}}</p>
-      </div>
-    </div>
-  </div>
-  
-  <div style="display: flex; justify-content: space-between; align-items: end; margin-top: 30px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
-    <div style="font-size: 11px; color: #666;">
-      <p style="margin: 3px 0;">Requested by: {{requestedBy}}</p>
-      <p style="margin: 3px 0;">Contact: {{contactNumber}}</p>
-      <p style="margin: 3px 0;">Email: {{email}}</p>
-    </div>
-    <div style="text-align: center;">
-      <div style="width: 200px; padding-bottom: 50px;"></div>
-      <div style="border-top: 2px solid #003d82; padding-top: 8px;">
-        <strong style="font-size: 13px;">Authorized Signature</strong>
-        <p style="margin: 5px 0 0 0; font-size: 11px; color: #666;">Date: {{signatureDate}}</p>
-      </div>
-    </div>
-  </div>
-  
-  <div style="margin-top: 20px; padding: 15px; background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 6px;">
-    <p style="margin: 0; font-size: 11px; color: #92400e; text-align: center;">
-      ⚠ <strong>Important:</strong> Please verify all details before submission. RTGS transactions are irreversible. 
-      Ensure beneficiary details are accurate. Processing time: Within 2 hours during banking hours.
-    </p>
-  </div>
-</div>`;
-
-      const rtgsCSS = `body { background: #f5f5f5; }
-@media print { 
-  body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } 
-}`;
-
-      handleTemplateChange('customHeader', rtgsHeader);
-      handleTemplateChange('customFooter', rtgsFooter);
-      handleTemplateChange('customCSS', rtgsCSS);
-      toast.success('RTGS Form template loaded!');
-      return;
-    }
-
-    // Default Invoice Template (existing)
-    const exampleHeader = `<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px;">
-  <div style="display: flex; justify-content: space-between; align-items: start;">
-    <div>
-      <h1 style="margin: 0; font-size: 36px; font-weight: bold;">{{companyName}}</h1>
-      <p style="margin: 10px 0 5px 0; font-size: 14px; opacity: 0.9;">{{companyAddress}}</p>
-      <p style="margin: 0; font-size: 14px; opacity: 0.9;">{{companyAddress2}}</p>
-      <p style="margin: 10px 0 0 0; font-weight: bold;">GSTIN: {{companyGSTIN}} | PAN: {{companyPAN}}</p>
-    </div>
-    <div style="text-align: right; background: white; color: #333; padding: 20px; border-radius: 8px;">
-      <h2 style="margin: 0 0 10px 0; color: #667eea; font-size: 28px;">{{documentType}}</h2>
-      <p style="margin: 5px 0;"><strong>Invoice No:</strong> {{invoiceNumber}}</p>
-      <p style="margin: 5px 0;"><strong>Date:</strong> {{invoiceDate}}</p>
-      <p style="margin: 5px 0;"><strong>Due Date:</strong> {{dueDate}}</p>
-    </div>
-  </div>
-</div>
-
-<div style="padding: 30px;">
-  <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #667eea; margin-bottom: 20px;">
-    <h3 style="margin: 0 0 10px 0; color: #667eea; font-size: 18px;">Bill To:</h3>
-    <p style="margin: 5px 0; font-weight: bold; font-size: 16px;">{{customerName}}</p>
-    <p style="margin: 3px 0; color: #666;">{{customerAddress}}</p>
-    <p style="margin: 3px 0; color: #666;">{{customerCity}}, {{customerState}} - {{customerPincode}}</p>
-    <p style="margin: 10px 0 0 0;"><strong>GSTIN:</strong> {{customerGSTIN}}</p>
-  </div>
-</div>`;
-
-    const exampleFooter = `<div style="padding: 0 30px 30px 30px;">
-  <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 30px;">
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-      <div>
-        <h4 style="margin: 0 0 15px 0; color: #667eea;">Bank Details</h4>
-        <p style="margin: 5px 0;"><strong>Bank Name:</strong> {{bankName}}</p>
-        <p style="margin: 5px 0;"><strong>Account Number:</strong> {{accountNumber}}</p>
-        <p style="margin: 5px 0;"><strong>IFSC Code:</strong> {{ifscCode}}</p>
-        <p style="margin: 5px 0;"><strong>Branch:</strong> {{bankBranch}}</p>
-      </div>
-      <div style="text-align: right;">
-        <p style="color: #666; margin-bottom: 60px;">For {{companyName}}</p>
-        <div style="border-top: 2px solid #667eea; display: inline-block; width: 200px; padding-top: 5px;">
-          <strong>Authorized Signatory</strong>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">
-    <p style="color: #999; font-size: 12px; margin: 5px 0;">This is a computer generated invoice</p>
-    <p style="color: #999; font-size: 12px; margin: 5px 0;">Thank you for your business! | {{companyWebsite}} | {{companyEmail}}</p>
-  </div>
-</div>`;
-
-    const exampleCSS = `.invoice-item-row {
-  border-bottom: 1px solid #e5e7eb;
-  transition: background-color 0.2s;
-}
-
-.invoice-item-row:hover {
-  background-color: #f8f9fa;
-}
-
-.amount-highlight {
-  color: #667eea;
-  font-weight: bold;
-  font-size: 18px;
-}
-
-@media print {
-  body { 
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-}`;
-
-    handleTemplateChange('customHeader', exampleHeader);
-    handleTemplateChange('customFooter', exampleFooter);
-    handleTemplateChange('customCSS', exampleCSS);
-    toast.success('Complete example template loaded! Preview to see it in action.');
-  };
-
   const handleTemplateChange = (field: keyof PrintTemplate, value: any) => {
     setCurrentTemplate(prev => ({
       ...prev,
@@ -437,23 +142,7 @@ export function PrintTemplateSettings() {
     if (saved) {
       setCurrentTemplate(JSON.parse(saved));
     } else {
-      // For bank-cheque and rtgs-form, auto-load custom template with pre-built design
-      if (docType === 'bank-cheque' || docType === 'rtgs-form') {
-        const customTemplate = { 
-          ...defaultTemplate, 
-          documentType: docType,
-          template: 'custom'
-        };
-        setCurrentTemplate(customTemplate);
-        
-        // Auto-load the complete template
-        setTimeout(() => {
-          // loadCompleteExample() will now execute with the correct selectedDocType
-          loadCompleteExample();
-        }, 150);
-      } else {
-        setCurrentTemplate({ ...defaultTemplate, documentType: docType });
-      }
+      setCurrentTemplate({ ...defaultTemplate, documentType: docType });
     }
   };
 
@@ -1407,73 +1096,8 @@ export function PrintTemplateSettings() {
       );
     }
 
-    // CUSTOM TEMPLATE - Render actual HTML or show placeholder
+    // CUSTOM TEMPLATE - Placeholder for user customization
     if (currentTemplate.template === 'custom') {
-      const hasCustomHTML = currentTemplate.customHeader || currentTemplate.customFooter;
-      
-      // If custom HTML exists, render it with sample data
-      if (hasCustomHTML) {
-        // Sample data for preview
-        const replacePreviewVariables = (html: string): string => {
-          if (!html) return '';
-          
-          return html
-            .replace(/\{\{companyName\}\}/g, 'ABC Enterprises Pvt Ltd')
-            .replace(/\{\{companyAddress\}\}/g, '123 Business Park, MG Road')
-            .replace(/\{\{companyAddress2\}\}/g, 'Mumbai, Maharashtra - 400001')
-            .replace(/\{\{companyPhone\}\}/g, '+91 22 12345678')
-            .replace(/\{\{companyMobile\}\}/g, '+91 98765 43210')
-            .replace(/\{\{companyEmail\}\}/g, 'info@abcenterprises.com')
-            .replace(/\{\{companyGSTIN\}\}/g, '27AABCU9603R1ZM')
-            .replace(/\{\{companyPAN\}\}/g, 'AABCU9603R')
-            .replace(/\{\{bankName\}\}/g, 'HDFC Bank')
-            .replace(/\{\{accountNumber\}\}/g, '50200012345678')
-            .replace(/\{\{ifscCode\}\}/g, 'HDFC0001234')
-            .replace(/\{\{micrCode\}\}/g, '400240002')
-            .replace(/\{\{bankBranch\}\}/g, 'Andheri West Branch')
-            .replace(/\{\{accountHolderName\}\}/g, 'ABC Enterprises Pvt Ltd')
-            .replace(/\{\{documentType\}\}/g, docName)
-            .replace(/\{\{invoiceNumber\}\}/g, 'INV-2025-0042')
-            .replace(/\{\{chequeNumber\}\}/g, '000123')
-            .replace(/\{\{chequeDate\}\}/g, new Date().toLocaleDateString('en-IN'))
-            .replace(/\{\{payeeName\}\}/g, 'XYZ Suppliers Private Limited')
-            .replace(/\{\{amount\}\}/g, '125,000.00')
-            .replace(/\{\{amountInWords\}\}/g, 'ONE LAKH TWENTY FIVE THOUSAND ONLY')
-            .replace(/\{\{remitterName\}\}/g, 'ABC Enterprises Pvt Ltd')
-            .replace(/\{\{remitterAccountNumber\}\}/g, '50200012345678')
-            .replace(/\{\{remitterBank\}\}/g, 'HDFC Bank')
-            .replace(/\{\{remitterBranch\}\}/g, 'Andheri West Branch')
-            .replace(/\{\{remitterIFSC\}\}/g, 'HDFC0001234')
-            .replace(/\{\{beneficiaryName\}\}/g, 'XYZ Suppliers Private Limited')
-            .replace(/\{\{beneficiaryAccountNumber\}\}/g, '98765432101234')
-            .replace(/\{\{beneficiaryBank\}\}/g, 'State Bank of India')
-            .replace(/\{\{beneficiaryBranch\}\}/g, 'Fort Mumbai Branch')
-            .replace(/\{\{beneficiaryIFSC\}\}/g, 'SBIN0001234')
-            .replace(/\{\{transferAmount\}\}/g, '125,000.00')
-            .replace(/\{\{transactionType\}\}/g, 'RTGS')
-            .replace(/\{\{transactionDate\}\}/g, new Date().toLocaleDateString('en-IN'))
-            .replace(/\{\{referenceNumber\}\}/g, 'REF' + Date.now())
-            .replace(/\{\{utrNumber\}\}/g, 'UTR' + Date.now())
-            .replace(/\{\{purpose\}\}/g, 'Payment for Invoice #INV-2025-0042')
-            .replace(/\{\{requestedBy\}\}/g, 'Finance Manager')
-            .replace(/\{\{contactNumber\}\}/g, '+91 98765 43210')
-            .replace(/\{\{email\}\}/g, 'finance@abcenterprises.com')
-            .replace(/\{\{signatureDate\}\}/g, new Date().toLocaleDateString('en-IN'));
-        };
-        
-        const headerHTML = replacePreviewVariables(currentTemplate.customHeader || '');
-        const footerHTML = replacePreviewVariables(currentTemplate.customFooter || '');
-        
-        return (
-          <div className="bg-white" style={{ fontFamily: currentTemplate.fontFamily }}>
-            <style dangerouslySetInnerHTML={{ __html: currentTemplate.customCSS || '' }} />
-            {headerHTML && <div dangerouslySetInnerHTML={{ __html: headerHTML }} />}
-            {footerHTML && <div dangerouslySetInnerHTML={{ __html: footerHTML }} />}
-          </div>
-        );
-      }
-      
-      // Show placeholder when no custom HTML is set
       return (
         <div className="bg-white p-8" style={{ fontFamily: currentTemplate.fontFamily }}>
           <div className="border-4 border-dashed border-gray-300 rounded-lg p-12 text-center">
@@ -1485,368 +1109,56 @@ export function PrintTemplateSettings() {
               </p>
               
               <div className="bg-gray-50 rounded-lg p-6 text-left mb-6">
-                <h4 className="font-bold mb-3 text-gray-700">
-                  Available Template Variables:
-                  {selectedDocType === 'bank-cheque' && <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Bank Cheque Variables</span>}
-                  {selectedDocType === 'rtgs-form' && <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-1 rounded">RTGS Variables</span>}
-                  {!['bank-cheque', 'rtgs-form'].includes(selectedDocType) && <span className="ml-2 text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">Invoice Variables</span>}
-                </h4>
-                
-                {/* Bank Cheque Variables */}
-                {selectedDocType === 'bank-cheque' && (
-                  <div className="grid grid-cols-3 gap-2 text-xs text-gray-600 font-mono mb-4">
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{chequeNumber}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Cheque number</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{chequeDate}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Cheque date</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{payeeName}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Payee name</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{amount}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Amount (₹)</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{amountInWords}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Amount in words</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{bankName}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Bank name</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{bankBranch}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Branch name</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{accountNumber}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Account number</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{accountHolderName}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">A/C holder name</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{ifscCode}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">IFSC code</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-blue-200">
-                      <div className="font-bold text-blue-600">{'{{micrCode}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">MICR code</div>
-                    </div>
-                  </div>
-                )}
-                
-                {/* RTGS Form Variables */}
-                {selectedDocType === 'rtgs-form' && (
-                  <div className="grid grid-cols-3 gap-2 text-xs text-gray-600 font-mono mb-4">
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{remitterName}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Sender name</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{remitterAccountNumber}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Sender A/C no</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{remitterBank}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Sender bank</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{remitterIFSC}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Sender IFSC</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{beneficiaryName}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Receiver name</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{beneficiaryAccountNumber}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Receiver A/C no</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{beneficiaryBank}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Receiver bank</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{beneficiaryIFSC}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Receiver IFSC</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{transferAmount}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Transfer amount</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{amountInWords}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Amount in words</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{transactionType}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">RTGS/NEFT</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{transactionDate}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Transaction date</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{referenceNumber}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Reference no</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{utrNumber}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">UTR number</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-green-200">
-                      <div className="font-bold text-green-600">{'{{purpose}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Purpose/Remarks</div>
-                    </div>
-                  </div>
-                )}
-                
-                {/* Invoice Variables (Default) */}
-                {!['bank-cheque', 'rtgs-form'].includes(selectedDocType) && (
-                  <div className="grid grid-cols-3 gap-2 text-xs text-gray-600 font-mono mb-4">
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{companyName}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Company name</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{companyAddress}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Address line 1</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{companyGSTIN}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Company GSTIN</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{documentType}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Document type</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{invoiceNumber}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Invoice number</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{invoiceDate}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Invoice date</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{customerName}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Customer name</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{customerGSTIN}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Customer GSTIN</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{items}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Items table rows</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{subtotal}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Subtotal amount</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{taxAmount}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Total tax</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{grandTotal}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Grand total</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{amountInWords}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Amount in words</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{bankName}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Bank name</div>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200">
-                      <div className="font-bold text-indigo-600">{'{{accountNumber}}'}</div>
-                      <div className="text-xs text-gray-500 mt-0.5">Account number</div>
-                    </div>
-                  </div>
-                )}
-                
-                <p className="text-xs text-gray-600 italic">
-                  {selectedDocType === 'bank-cheque' && 'All standard bank cheque fields are supported'}
-                  {selectedDocType === 'rtgs-form' && 'Plus additional fields: remitterBranch, beneficiaryBranch, requestedBy, contactNumber, email, signatureDate'}
-                  {!['bank-cheque', 'rtgs-form'].includes(selectedDocType) && 'Plus 20+ more variables for company details, customer info, and banking details'}
-                </p>
+                <h4 className="font-bold mb-3 text-gray-700">Available Variables:</h4>
+                <div className="grid grid-cols-2 gap-2 text-sm text-gray-600 font-mono">
+                  <div>{'{{companyName}}'}</div>
+                  <div>{'{{invoiceNumber}}'}</div>
+                  <div>{'{{invoiceDate}}'}</div>
+                  <div>{'{{customerName}}'}</div>
+                  <div>{'{{items}}'}</div>
+                  <div>{'{{totalAmount}}'}</div>
+                  <div>{'{{taxAmount}}'}</div>
+                  <div>{'{{grandTotal}}'}</div>
+                </div>
               </div>
 
               <div className="space-y-4">
-                {/* Special notice for Bank Cheque and RTGS */}
-                {(selectedDocType === 'bank-cheque' || selectedDocType === 'rtgs-form') && (
-                  <div className="bg-gradient-to-r from-amber-50 to-orange-50 p-4 rounded-lg border-2 border-amber-300">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-amber-200 flex items-center justify-center flex-shrink-0 mt-1">
-                        {selectedDocType === 'bank-cheque' ? <CreditCard className="h-5 w-5 text-amber-700" /> : <Building2 className="h-5 w-5 text-amber-700" />}
-                      </div>
-                      <div>
-                        <h5 className="font-bold text-amber-900 mb-2">
-                          {selectedDocType === 'bank-cheque' ? '🏦 Bank Cheque Printing' : '💳 RTGS Form Printing'}
-                        </h5>
-                        <p className="text-sm text-amber-800 mb-3">
-                          {selectedDocType === 'bank-cheque' 
-                            ? 'Pre-configured template for printing on bank cheque books. Click "Load Complete Template" to get a professional cheque format with all standard fields including payee name, amount in words, MICR code, and signature line.'
-                            : 'Professional RTGS/NEFT transaction form template. Click "Load Complete Template" to get a complete form with remitter details, beneficiary details, transfer amount, UTR tracking, and authorization fields.'
-                          }
-                        </p>
-                        <div className="flex flex-wrap gap-2 text-xs">
-                          <span className="px-2 py-1 bg-amber-100 text-amber-800 rounded">
-                            {selectedDocType === 'bank-cheque' ? 'Cheque Book Compatible' : 'Bank Standard Format'}
-                          </span>
-                          <span className="px-2 py-1 bg-amber-100 text-amber-800 rounded">Print Ready</span>
-                          <span className="px-2 py-1 bg-amber-100 text-amber-800 rounded">Fully Customizable</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200">
-                  <div className="flex items-center justify-between mb-3">
-                    <h5 className="font-bold text-gray-800 flex items-center gap-2">
-                      <Copy className="h-4 w-4" />
-                      Quick Start Examples
-                      {selectedDocType === 'bank-cheque' && <span className="text-xs bg-blue-200 text-blue-700 px-2 py-1 rounded ml-2">Cheque Template Ready</span>}
-                      {selectedDocType === 'rtgs-form' && <span className="text-xs bg-green-200 text-green-700 px-2 py-1 rounded ml-2">RTGS Template Ready</span>}
-                    </h5>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="default"
-                      className="text-xs bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"
-                      onClick={loadCompleteExample}
-                    >
-                      <Download className="h-3 w-3 mr-1" />
-                      Load Complete Template
-                    </Button>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="text-xs"
-                      onClick={() => {
-                        handleTemplateChange('customHeader', '<div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">\n  <h1 style="margin: 0; font-size: 32px;">{{companyName}}</h1>\n  <p style="margin: 5px 0;">{{companyAddress}} | {{companyPhone}}</p>\n  <p style="margin: 5px 0; font-weight: bold;">GSTIN: {{companyGSTIN}}</p>\n</div>');
-                        toast.success('Gradient header template loaded');
-                      }}
-                    >
-                      Gradient Header
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="text-xs"
-                      onClick={() => {
-                        handleTemplateChange('customHeader', '<div style="border-bottom: 4px solid #f97316; padding: 20px;">\n  <div style="display: flex; justify-content: space-between;">\n    <div>\n      <h1 style="margin: 0; color: #f97316;">{{companyName}}</h1>\n      <p style="color: #666;">{{companyAddress}}</p>\n    </div>\n    <div style="text-align: right;">\n      <h2 style="color: #333; margin: 0;">{{documentType}}</h2>\n      <p>No: {{invoiceNumber}}</p>\n      <p>Date: {{invoiceDate}}</p>\n    </div>\n  </div>\n</div>');
-                        toast.success('Side-by-side header template loaded');
-                      }}
-                    >
-                      Side by Side
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="text-xs"
-                      onClick={() => {
-                        handleTemplateChange('customFooter', '<div style="margin-top: 30px; padding: 20px; background: #f3f4f6; border-radius: 8px;">\n  <h4>Bank Details</h4>\n  <p><strong>Bank:</strong> {{bankName}} | <strong>A/C:</strong> {{accountNumber}}</p>\n  <p><strong>IFSC:</strong> {{ifscCode}} | <strong>Branch:</strong> {{bankBranch}}</p>\n  <hr style="margin: 15px 0;"/>\n  <p style="text-align: center; color: #666; font-size: 12px;">Thank you for your business!</p>\n</div>');
-                        toast.success('Footer with bank details loaded');
-                      }}
-                    >
-                      Footer w/ Bank
-                    </Button>
-                  </div>
-                </div>
-
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <Label className="text-left">Custom Header HTML</Label>
-                    <span className="text-xs text-gray-500">Renders at the top of document</span>
-                  </div>
+                  <Label className="text-left block mb-2">Custom Header HTML</Label>
                   <Textarea
-                    placeholder="<div>Your custom header HTML here...</div>\nUse {{variables}} to insert dynamic data"
+                    placeholder="Enter custom HTML for header..."
                     className="font-mono text-xs"
-                    rows={6}
+                    rows={4}
                     value={currentTemplate.customHeader || ''}
                     onChange={(e) => handleTemplateChange('customHeader', e.target.value)}
                   />
                 </div>
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <Label className="text-left">Custom Footer HTML</Label>
-                    <span className="text-xs text-gray-500">Renders at the bottom of document</span>
-                  </div>
+                  <Label className="text-left block mb-2">Custom Footer HTML</Label>
                   <Textarea
-                    placeholder="<div>Your custom footer HTML here...</div>\nInclude bank details, terms, signatures, etc."
+                    placeholder="Enter custom HTML for footer..."
                     className="font-mono text-xs"
-                    rows={6}
+                    rows={4}
                     value={currentTemplate.customFooter || ''}
                     onChange={(e) => handleTemplateChange('customFooter', e.target.value)}
                   />
                 </div>
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <Label className="text-left">Custom CSS Styles</Label>
-                    <span className="text-xs text-gray-500">Global styles for your template</span>
-                  </div>
+                  <Label className="text-left block mb-2">Custom CSS Styles</Label>
                   <Textarea
-                    placeholder="/* Your custom CSS here */\n.custom-table { border: 2px solid #333; }\n.header-text { color: #f97316; }"
+                    placeholder="Enter custom CSS styles..."
                     className="font-mono text-xs"
-                    rows={8}
+                    rows={6}
                     value={currentTemplate.customCSS || ''}
                     onChange={(e) => handleTemplateChange('customCSS', e.target.value)}
                   />
                 </div>
               </div>
 
-              <div className="mt-6 space-y-4">
-                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-800 mb-2">
-                    <strong>💡 How it Works:</strong>
-                  </p>
-                  <ul className="text-xs text-blue-700 space-y-1 ml-4 list-disc">
-                    <li><strong>Header HTML</strong> renders at the top (company info, invoice details)</li>
-                    <li><strong>Items Table</strong> is automatically generated in the middle</li>
-                    <li><strong>Footer HTML</strong> renders at the bottom (bank details, signature, terms)</li>
-                    <li><strong>Custom CSS</strong> applies global styles to the entire document</li>
-                  </ul>
-                </div>
-
-                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                  <p className="text-sm text-green-800 mb-2">
-                    <strong>✅ Best Practices:</strong>
-                  </p>
-                  <ul className="text-xs text-green-700 space-y-1 ml-4 list-disc">
-                    <li>Use <strong>inline styles</strong> (style=&quot;...&quot;) for maximum print compatibility</li>
-                    <li>Test your template with the Preview button before saving</li>
-                    <li>Include all {'{{variables}}'} you need from the list above</li>
-                    <li>Keep HTML simple and avoid complex JavaScript or external resources</li>
-                  </ul>
-                </div>
-
-                <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                  <p className="text-sm text-amber-800 mb-2">
-                    <strong>⚠️ Important Notes:</strong>
-                  </p>
-                  <ul className="text-xs text-amber-700 space-y-1 ml-4 list-disc">
-                    <li>Remember to <strong>Save</strong> your template after making changes</li>
-                    <li>Each document type (Invoice, PO, etc.) has its own template</li>
-                    <li>Variables like {'{{items}}'} are pre-formatted as table rows</li>
-                    <li>Use the &quot;Load Complete Template&quot; button to see a full working example</li>
-                  </ul>
-                </div>
+              <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  <strong>Pro Tip:</strong> Use the other templates as a starting point, then customize the HTML and CSS to match your brand identity perfectly.
+                </p>
               </div>
             </div>
           </div>
@@ -1938,105 +1250,33 @@ export function PrintTemplateSettings() {
                 Template Style
               </Label>
               <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-                {templateStyles.map((style) => {
-                  const isCustom = style.id === 'custom';
-                  const isActive = currentTemplate.template === style.id;
-                  
-                  return (
-                    <button
-                      key={style.id}
-                      onClick={() => handleTemplateChange('template', style.id)}
-                      className={`p-4 rounded-lg border-2 transition-all text-left ${
-                        isActive
-                          ? isCustom 
-                            ? 'border-indigo-500 bg-gradient-to-br from-indigo-50 to-purple-50 shadow-md ring-2 ring-indigo-200'
-                            : 'border-purple-500 bg-purple-50 shadow-md'
-                          : isCustom
-                            ? 'border-indigo-300 bg-gradient-to-br from-white to-indigo-50 hover:border-indigo-400 hover:shadow'
-                            : 'border-gray-200 hover:border-purple-300 hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        {isActive && (
-                          <div className={`w-2 h-2 rounded-full ${isCustom ? 'bg-indigo-500' : 'bg-purple-500'}`}></div>
-                        )}
-                        <p className={`font-semibold text-sm ${
-                          isActive 
-                            ? isCustom ? 'text-indigo-900' : 'text-purple-900' 
-                            : 'text-gray-900'
-                        }`}>
-                          {style.name}
-                        </p>
-                      </div>
-                      <p className={`text-xs ${isCustom && !isActive ? 'text-indigo-600' : 'text-gray-500'}`}>
-                        {style.description}
-                      </p>
-                      {isCustom && (
-                        <div className="mt-2 flex items-center gap-1 text-xs text-indigo-600">
-                          <Edit2 className="h-3 w-3" />
-                          <span>HTML Editor</span>
-                        </div>
+                {templateStyles.map((style) => (
+                  <button
+                    key={style.id}
+                    onClick={() => handleTemplateChange('template', style.id)}
+                    className={`p-4 rounded-lg border-2 transition-all text-left ${
+                      currentTemplate.template === style.id
+                        ? 'border-purple-500 bg-purple-50 shadow-md'
+                        : 'border-gray-200 hover:border-purple-300 hover:bg-gray-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      {currentTemplate.template === style.id && (
+                        <div className="w-2 h-2 rounded-full bg-purple-500"></div>
                       )}
-                    </button>
-                  );
-                })}
+                      <p className={`font-semibold text-sm ${
+                        currentTemplate.template === style.id ? 'text-purple-900' : 'text-gray-900'
+                      }`}>
+                        {style.name}
+                      </p>
+                    </div>
+                    <p className="text-xs text-gray-500">{style.description}</p>
+                  </button>
+                ))}
               </div>
             </div>
 
             <Separator className="bg-purple-100" />
-
-            {/* Special Notice for Bank Cheque and RTGS */}
-            {(selectedDocType === 'bank-cheque' || selectedDocType === 'rtgs-form') && currentTemplate.template !== 'custom' && (
-              <div className="bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-lg p-4 shadow-lg">
-                <div className="flex items-start gap-3">
-                  {selectedDocType === 'bank-cheque' ? <CreditCard className="h-6 w-6 flex-shrink-0" /> : <Building2 className="h-6 w-6 flex-shrink-0" />}
-                  <div>
-                    <h4 className="font-bold mb-1">
-                      {selectedDocType === 'bank-cheque' ? '🏦 Bank Cheque Requires Custom Template' : '💳 RTGS Form Requires Custom Template'}
-                    </h4>
-                    <p className="text-sm text-amber-50">
-                      {selectedDocType === 'bank-cheque' 
-                        ? 'Bank cheques use a special format. The professional cheque template has been auto-loaded with Custom HTML. Scroll down to customize!'
-                        : 'RTGS forms use a special bank-standard format. The professional RTGS template has been auto-loaded with Custom HTML. Scroll down to customize!'
-                      }
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Custom HTML Info Banner */}
-            {currentTemplate.template === 'custom' && (
-              <div className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl p-5 shadow-lg">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-lg bg-white/20 flex items-center justify-center flex-shrink-0">
-                    <Edit2 className="h-6 w-6" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-bold text-lg mb-2">✨ Custom HTML Template Mode Active</h4>
-                    <p className="text-indigo-100 text-sm mb-3">
-                      You can now fully customize your print template using HTML and CSS. The custom template editor with example templates is available in the preview section below.
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-medium">📝 35+ Variables</span>
-                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-medium">🎨 HTML Editor</span>
-                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-medium">💅 CSS Styling</span>
-                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-medium">👁️ Live Preview</span>
-                      <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-medium">📋 Example Templates</span>
-                    </div>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setIsPreviewOpen(true)}
-                    className="bg-white text-indigo-600 hover:bg-indigo-50 flex-shrink-0"
-                  >
-                    <Eye className="h-4 w-4 mr-2" />
-                    Open Editor
-                  </Button>
-                </div>
-              </div>
-            )}
 
             {/* Page Setup */}
             <div>

@@ -30,13 +30,13 @@ import {
   Calculator
 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Input } from "./ui/input";
 import { Badge } from "./ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { useIndustryConfig } from "../hooks/useIndustryConfig";
+import { useNavigate } from "react-router-dom";
 
 // Import report components
 import { TrialBalanceReport } from "./reports/TrialBalanceReportEnhanced";
@@ -313,6 +313,7 @@ export function ComprehensiveReports({}: ComprehensiveReportsProps) {
       case "tds-report":
         return <TDSReport onClose={handleCloseReport} />;
       case "tds-management":
+      case "eway-bill":
         const statReport = getReportDetails();
         return <GenericReport title={statReport.name} description={statReport.description} onClose={handleCloseReport} />;
       case "income-tax-management":
@@ -321,7 +322,6 @@ export function ComprehensiveReports({}: ComprehensiveReportsProps) {
       case "eway-bill":
         const statReport2 = getReportDetails();
         return <GenericReport title={statReport2.name} description={statReport2.description} onClose={handleCloseReport} />;
-      
       // Banking Reports
       case "bank-reconciliation":
         return <BankReconciliationReport onClose={handleCloseReport} />;

@@ -21,7 +21,7 @@ export function FieldSelector({ dataSource, selectedFields, onFieldsChange }: Fi
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedFieldForAdd, setSelectedFieldForAdd] = useState<FieldMetadata | null>(null);
   const [fieldAlias, setFieldAlias] = useState('');
-  const [fieldAggregation, setFieldAggregation] = useState<AggregationType | 'none'>('none');
+  const [fieldAggregation, setFieldAggregation] = useState<AggregationType | ''>('');
   
   const availableFields = getFieldsForDataSource(dataSource);
   const alreadySelectedFieldNames = selectedFields.map(f => f.field.name);
@@ -33,7 +33,7 @@ export function FieldSelector({ dataSource, selectedFields, onFieldsChange }: Fi
       id: `field-${Date.now()}`,
       field: selectedFieldForAdd,
       alias: fieldAlias || undefined,
-      aggregation: (fieldAggregation !== 'none' ? fieldAggregation : undefined) as AggregationType | undefined,
+      aggregation: (fieldAggregation as AggregationType) || undefined,
       visible: true,
     };
 
@@ -42,7 +42,7 @@ export function FieldSelector({ dataSource, selectedFields, onFieldsChange }: Fi
     // Reset form
     setSelectedFieldForAdd(null);
     setFieldAlias('');
-    setFieldAggregation('none');
+    setFieldAggregation('');
     setIsAddDialogOpen(false);
   };
 
@@ -104,7 +104,7 @@ export function FieldSelector({ dataSource, selectedFields, onFieldsChange }: Fi
                     const field = availableFields.find(f => f.name === value);
                     setSelectedFieldForAdd(field || null);
                     setFieldAlias('');
-                    setFieldAggregation('none');
+                    setFieldAggregation('');
                   }}
                 >
                   <SelectTrigger>
@@ -153,7 +153,7 @@ export function FieldSelector({ dataSource, selectedFields, onFieldsChange }: Fi
                           <SelectValue placeholder="No aggregation" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="none">No aggregation</SelectItem>
+                          <SelectItem value="">No aggregation</SelectItem>
                           {aggregationOptions.map((agg) => (
                             <SelectItem key={agg.value} value={agg.value}>
                               {agg.label}

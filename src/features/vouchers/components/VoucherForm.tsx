@@ -182,58 +182,6 @@ export function VoucherForm({
   const isInterCompany = watch("isInterCompany");
   const targetCompany = watch("targetCompany");
   const targetDivision = watch("targetDivision");
-
-  // Load LC data from sessionStorage if available
-  useEffect(() => {
-    const lcVoucherDataStr = sessionStorage.getItem('lcVoucherData');
-    if (lcVoucherDataStr) {
-      try {
-        const lcData = JSON.parse(lcVoucherDataStr);
-        
-        // Set narration with LC details
-        if (lcData.lcNumber) {
-          const narrationText = `LC ${lcData.lcNumber} - ${lcData.particular || ''}`;
-          setValue('narration', narrationText);
-          setValue('description', lcData.particular || '');
-          setValue('referenceNumber', lcData.lcNumber);
-        }
-        
-        // Set contra account (bank)
-        if (lcData.bank) {
-          setValue('contraAccount', lcData.bank);
-        }
-        
-        // Set first line with amount
-        if (lcData.amount) {
-          setValue('lines.0.description', lcData.particular || '');
-          
-          // Determine if it's a payment or receipt based on particular text
-          const isReceipt = lcData.particular?.toLowerCase().includes('receipt') || 
-                           lcData.particular?.toLowerCase().includes('negotiation');
-          
-          if (isReceipt) {
-            setValue('voucherType', 'receipt');
-            setValue('lines.0.creditAmount', lcData.amount);
-            setValue('lines.0.debitAmount', 0);
-          } else {
-            setValue('voucherType', 'payment');
-            setValue('lines.0.debitAmount', lcData.amount);
-            setValue('lines.0.creditAmount', 0);
-          }
-        }
-        
-        // Show success notification
-        toast.info('LC Details Pre-filled', {
-          description: `Data loaded from LC ${lcData.lcNumber}`,
-        });
-        
-        // Clear sessionStorage after reading
-        sessionStorage.removeItem('lcVoucherData');
-      } catch (error) {
-        console.error('Error parsing LC voucher data:', error);
-      }
-    }
-  }, [setValue]);
   
   // Auto-calculate TDS and GST amounts when master is selected or base amount changes
   const handleTDSMasterChange = (lineIndex: number, tdsMasterId: string) => {

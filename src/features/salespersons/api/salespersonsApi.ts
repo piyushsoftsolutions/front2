@@ -31,75 +31,83 @@ const safeTransformItemResponse = (response: any) => {
 };
 
 export const salespersonsApi = createApi({
-  reducerPath: 'salespersonsApi',
-  baseQuery: createAuthBaseQuery(),
-  tagTypes: ['Salespersons'],
-  endpoints: (builder) => ({
-    getSalespersons: builder.query<Salesperson[], void>({
-      query: () => '/salespersons',
-      transformResponse: safeTransformListResponse,
-      providesTags: ['Salespersons'],
-    }),
+	reducerPath: "salespersonsApi",
+	baseQuery: createAuthBaseQuery(),
+	tagTypes: ["Salespersons"],
+	endpoints: (builder) => ({
+		getSalespersons: builder.query<Salesperson[], void>({
+			query: () => "/salespersons",
+			transformResponse: transformListResponse,
+			providesTags: ["Salespersons"],
+		}),
 
-    getSalespersonById: builder.query<Salesperson, string>({
-      query: (id) => `/salespersons/${id}`,
-      transformResponse: safeTransformItemResponse,
-      providesTags: (result, error, id) => [{ type: 'Salespersons', id }],
-    }),
+		getSalespersonById: builder.query<Salesperson, string>({
+			query: (id) => `/salespersons/${id}`,
+			transformResponse: transformItemResponse,
+			providesTags: (result, error, id) => [{ type: "Salespersons", id }],
+		}),
 
-    getSalespersonsOptions: builder.query<AutocompleteOption[], void>({
-      query: () => '/salespersons?status=active',
-      transformResponse: (response: any) => {
-        try {
-          const salespersons = safeTransformListResponse(response);
-          
-          // Ensure salespersons is an array
-          if (!Array.isArray(salespersons)) {
-            return [];
-          }
-          
-          return salespersons.map((s: Salesperson) => ({
-            value: s?.id || '',
-            label: s?.name || 'Unknown',
-            description: `${s?.code || ''} - ${s?.designation || 'Salesperson'}`,
-            ...s,
-          }));
-        } catch (error) {
-          console.error('❌ [Salespersons Options Transform Error]:', error);
-          return [];
-        }
-      },
-      providesTags: ['Salespersons'],
-    }),
+		getSalespersonsOptions: builder.query<AutocompleteOption[], void>({
+			query: () => "/salespersons?status=active",
+			transformResponse: (response: any) => {
+				try {
+					const salespersons = transformListResponse(response);
 
-    createSalesperson: builder.mutation<Salesperson, Partial<Salesperson>>({
-      query: (newSalesperson) => ({
-        url: '/salespersons',
-        method: 'POST',
-        body: newSalesperson,
-      }),
-      transformResponse: transformItemResponse,
-      invalidatesTags: ['Salespersons'],
-    }),
+					// Ensure salespersons is an array
+					if (!Array.isArray(salespersons)) {
+						return [];
+					}
 
-    updateSalesperson: builder.mutation<Salesperson, { id: string; data: Partial<Salesperson> }>({
-      query: ({ id, data }) => ({
-        url: `/salespersons/${id}`,
-        method: 'PUT',
-        body: data,
-      }),
-      transformResponse: transformItemResponse,
-      invalidatesTags: (result, error, { id }) => [{ type: 'Salespersons', id }, 'Salespersons'],
-    }),
+					return salespersons.map((s: Salesperson) => ({
+						value: s?.id || "",
+						label: s?.name || "Unknown",
+						description: `${s?.code || ""} - ${
+							s?.designation || "Salesperson"
+						}`,
+						...s,
+					}));
+				} catch (error) {
+					console.error("❌ [Salespersons Options Transform Error]:", error);
+					return [];
+				}
+			},
+			providesTags: ["Salespersons"],
+		}),
 
-    deleteSalesperson: builder.mutation<void, string>({
-      query: (id) => ({
-        url: `/salespersons/${id}`,
-        method: 'DELETE',
-      }),
-      invalidatesTags: ['Salespersons'],
-    }),
-  }),
+		createSalesperson: builder.mutation<Salesperson, Partial<Salesperson>>({
+			query: (newSalesperson) => ({
+				url: "/salespersons",
+				method: "POST",
+				body: newSalesperson,
+			}),
+			transformResponse: transformItemResponse,
+			invalidatesTags: ["Salespersons"],
+		}),
+
+		updateSalesperson: builder.mutation<
+			Salesperson,
+			{ id: string; data: Partial<Salesperson> }
+		>({
+			query: ({ id, data }) => ({
+				url: `/salespersons/${id}`,
+				method: "PUT",
+				body: data,
+			}),
+			transformResponse: transformItemResponse,
+			invalidatesTags: (result, error, { id }) => [
+				{ type: "Salespersons", id },
+				"Salespersons",
+			],
+		}),
+
+		deleteSalesperson: builder.mutation<void, string>({
+			query: (id) => ({
+				url: `/salespersons/${id}`,
+				method: "DELETE",
+			}),
+			invalidatesTags: ["Salespersons"],
+		}),
+	}),
 });
 
 export const {
