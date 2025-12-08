@@ -1,8 +1,8 @@
 import { forwardRef } from 'react';
-import { 
-  getSavedTemplate, 
-  getColorValue, 
-  formatCurrency, 
+import {
+  getSavedTemplate,
+  getColorValue,
+  formatCurrency,
   numberToWords,
   getCompanyDetails,
   getTermsAndConditions,
@@ -40,7 +40,7 @@ interface Address {
 }
 
 export interface InvoiceData {
-  documentType: 'sales-invoice' | 'export-invoice' | 'purchase-order' | 'purchase-invoice' | 'quotation' | 'delivery-challan' | 'receipt-voucher' | 'payment-voucher' | 'credit-note' | 'debit-note';
+  documentType: 'sales-invoice' | 'export-invoice' | 'purchase-order' | 'purchase-invoice' | 'quotation' | 'delivery-challan' | 'receipt-voucher' | 'payment-voucher' | 'credit-note' | 'debit-note' | 'bank-cheque' | 'rtgs-form';
   documentNumber: string;
   documentDate: string;
   dueDate?: string;
@@ -58,6 +58,36 @@ export interface InvoiceData {
   roundOff?: number;
   grandTotal: number;
   notes?: string;
+
+  // Bank Cheque specific fields
+  chequeNumber?: string;
+  chequeDate?: string;
+  payeeName?: string;
+  amount?: number;
+  micrCode?: string;
+  accountHolderName?: string;
+
+  // RTGS specific fields
+  remitterName?: string;
+  remitterAccountNumber?: string;
+  remitterBank?: string;
+  remitterBranch?: string;
+  remitterIFSC?: string;
+  beneficiaryName?: string;
+  beneficiaryAccountNumber?: string;
+  beneficiaryBank?: string;
+  beneficiaryBranch?: string;
+  beneficiaryIFSC?: string;
+  transferAmount?: number;
+  transactionType?: string;
+  transactionDate?: string;
+  referenceNumber?: string;
+  utrNumber?: string;
+  purpose?: string;
+  requestedBy?: string;
+  contactNumber?: string;
+  email?: string;
+  signatureDate?: string;
 }
 
 interface PrintDocumentProps {
@@ -82,9 +112,110 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
     'payment-voucher': 'PAYMENT VOUCHER',
     'credit-note': 'CREDIT NOTE',
     'debit-note': 'DEBIT NOTE',
+    'bank-cheque': 'BANK CHEQUE',
+    'rtgs-form': 'RTGS FORM',
   };
 
   const docName = documentNames[data.documentType] || 'DOCUMENT';
+
+  // Function to replace template variables with actual data
+  const replaceTemplateVariables = (html: string): string => {
+    if (!html) return '';
+
+    // Generate items HTML
+    const itemsHTML = data.items.map((item, index) => `
+      <tr>
+        <td style="border: 1px solid #ddd; padding: 8px;">${index + 1}</td>
+        <td style="border: 1px solid #ddd; padding: 8px;">${item.productName}${item.description ? '<br><small>' + item.description + '</small>' : ''}</td>
+        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${item.hsnCode || '-'}</td>
+        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${item.quantity} ${item.unit || ''}</td>
+        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${formatCurrency(item.rate)}</td>
+        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${item.taxRate || 0}%</td>
+        <td style="border: 1px solid #ddd; padding: 8px; text-align: right; font-weight: bold;">${formatCurrency(item.amount)}</td>
+      </tr>
+    `).join('');
+
+    // Replace all variables
+    let result = html
+      .replace(/\{\{companyName\}\}/g, company.name)
+      .replace(/\{\{companyAddress\}\}/g, company.address1)
+      .replace(/\{\{companyAddress2\}\}/g, company.address2)
+      .replace(/\{\{companyPhone\}\}/g, company.phone)
+      .replace(/\{\{companyMobile\}\}/g, company.mobile)
+      .replace(/\{\{companyEmail\}\}/g, company.email)
+      .replace(/\{\{companyWebsite\}\}/g, company.website)
+      .replace(/\{\{companyGSTIN\}\}/g, company.gstin)
+      .replace(/\{\{companyPAN\}\}/g, company.pan)
+      .replace(/\{\{bankName\}\}/g, company.bankName)
+      .replace(/\{\{accountNumber\}\}/g, company.accountNumber)
+      .replace(/\{\{ifscCode\}\}/g, company.ifscCode)
+      .replace(/\{\{bankBranch\}\}/g, company.branch)
+      .replace(/\{\{documentType\}\}/g, docName)
+      .replace(/\{\{invoiceNumber\}\}/g, data.documentNumber)
+      .replace(/\{\{documentNumber\}\}/g, data.documentNumber)
+      .replace(/\{\{invoiceDate\}\}/g, new Date(data.documentDate).toLocaleDateString('en-IN'))
+      .replace(/\{\{documentDate\}\}/g, new Date(data.documentDate).toLocaleDateString('en-IN'))
+      .replace(/\{\{dueDate\}\}/g, data.dueDate ? new Date(data.dueDate).toLocaleDateString('en-IN') : '-')
+      .replace(/\{\{poNumber\}\}/g, data.poNumber || '-')
+      .replace(/\{\{customerName\}\}/g, data.billTo.name)
+      .replace(/\{\{customerAddress\}\}/g, data.billTo.address1 || '')
+      .replace(/\{\{customerCity\}\}/g, data.billTo.city || '')
+      .replace(/\{\{customerState\}\}/g, data.billTo.state || '')
+      .replace(/\{\{customerPincode\}\}/g, data.billTo.pincode || '')
+      .replace(/\{\{customerGSTIN\}\}/g, data.billTo.gstin || '-')
+      .replace(/\{\{customerPhone\}\}/g, data.billTo.phone || '-')
+      .replace(/\{\{items\}\}/g, itemsHTML)
+      .replace(/\{\{subtotal\}\}/g, formatCurrency(data.subtotal))
+      .replace(/\{\{taxAmount\}\}/g, formatCurrency(data.taxAmount))
+      .replace(/\{\{discount\}\}/g, formatCurrency(data.discount || 0))
+      .replace(/\{\{otherCharges\}\}/g, formatCurrency(data.otherCharges || 0))
+      .replace(/\{\{roundOff\}\}/g, formatCurrency(data.roundOff || 0))
+      .replace(/\{\{grandTotal\}\}/g, formatCurrency(data.grandTotal))
+      .replace(/\{\{totalAmount\}\}/g, formatCurrency(data.grandTotal))
+      .replace(/\{\{amountInWords\}\}/g, numberToWords(data.grandTotal))
+      .replace(/\{\{notes\}\}/g, data.notes || '')
+      .replace(/\{\{termsAndConditions\}\}/g, terms.map((term, i) => `<li>${term}</li>`).join(''));
+
+    // Bank Cheque specific variables
+    if (data.documentType === 'bank-cheque') {
+      result = result
+        .replace(/\{\{chequeNumber\}\}/g, data.chequeNumber || 'CHQ001')
+        .replace(/\{\{chequeDate\}\}/g, data.chequeDate || new Date().toLocaleDateString('en-IN'))
+        .replace(/\{\{payeeName\}\}/g, data.payeeName || data.billTo.name)
+        .replace(/\{\{amount\}\}/g, formatCurrency(data.amount || data.grandTotal))
+        .replace(/\{\{amountInWords\}\}/g, numberToWords(data.amount || data.grandTotal))
+        .replace(/\{\{micrCode\}\}/g, data.micrCode || '400002002')
+        .replace(/\{\{accountHolderName\}\}/g, data.accountHolderName || company.name);
+    }
+
+    // RTGS Form specific variables
+    if (data.documentType === 'rtgs-form') {
+      result = result
+        .replace(/\{\{remitterName\}\}/g, data.remitterName || company.name)
+        .replace(/\{\{remitterAccountNumber\}\}/g, data.remitterAccountNumber || company.accountNumber)
+        .replace(/\{\{remitterBank\}\}/g, data.remitterBank || company.bankName)
+        .replace(/\{\{remitterBranch\}\}/g, data.remitterBranch || company.branch)
+        .replace(/\{\{remitterIFSC\}\}/g, data.remitterIFSC || company.ifscCode)
+        .replace(/\{\{beneficiaryName\}\}/g, data.beneficiaryName || data.billTo.name)
+        .replace(/\{\{beneficiaryAccountNumber\}\}/g, data.beneficiaryAccountNumber || '1234567890')
+        .replace(/\{\{beneficiaryBank\}\}/g, data.beneficiaryBank || 'State Bank of India')
+        .replace(/\{\{beneficiaryBranch\}\}/g, data.beneficiaryBranch || 'Main Branch')
+        .replace(/\{\{beneficiaryIFSC\}\}/g, data.beneficiaryIFSC || 'SBIN0000001')
+        .replace(/\{\{transferAmount\}\}/g, formatCurrency(data.transferAmount || data.grandTotal))
+        .replace(/\{\{amountInWords\}\}/g, numberToWords(data.transferAmount || data.grandTotal))
+        .replace(/\{\{transactionType\}\}/g, data.transactionType || 'RTGS')
+        .replace(/\{\{transactionDate\}\}/g, data.transactionDate || new Date().toLocaleDateString('en-IN'))
+        .replace(/\{\{referenceNumber\}\}/g, data.referenceNumber || 'REF' + Date.now())
+        .replace(/\{\{utrNumber\}\}/g, data.utrNumber || 'UTR' + Date.now())
+        .replace(/\{\{purpose\}\}/g, data.purpose || 'Payment for Invoice #' + data.documentNumber)
+        .replace(/\{\{requestedBy\}\}/g, data.requestedBy || company.name)
+        .replace(/\{\{contactNumber\}\}/g, data.contactNumber || company.phone)
+        .replace(/\{\{email\}\}/g, data.email || company.email)
+        .replace(/\{\{signatureDate\}\}/g, data.signatureDate || new Date().toLocaleDateString('en-IN'));
+    }
+
+    return result;
+  };
 
   // CLASSIC TEMPLATE
   if (template.template === 'classic') {
@@ -100,7 +231,7 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
             .no-print { display: none !important; }
           }
         `}</style>
-        
+
         <div style={{ fontFamily: template.fontFamily, fontSize }}>
           {/* Classic Header */}
           <div style={{ border: '4px double #000', padding: '1.5rem', marginBottom: '1.5rem' }}>
@@ -576,6 +707,112 @@ export const PrintDocument = forwardRef<HTMLDivElement, PrintDocumentProps>(({ d
           <div style={{ textAlign: 'center', fontSize: '0.75rem', color: '#9ca3af', marginTop: '4rem' }}>
             <p>Thank you for your business</p>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // CUSTOM TEMPLATE - Render user-defined HTML/CSS
+  if (template.template === 'custom') {
+    const customHTML = template.customHeader || template.customFooter || '';
+
+    // If no custom HTML is provided, show a placeholder
+    if (!customHTML) {
+      return (
+        <div ref={ref} className="print-content">
+          <style>{`
+            @media print {
+              @page {
+                size: ${template.paperSize} ${template.orientation};
+                margin: ${template.marginTop}mm ${template.marginRight}mm ${template.marginBottom}mm ${template.marginLeft}mm;
+              }
+              body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+              .no-print { display: none !important; }
+            }
+          `}</style>
+
+          <div style={{ fontFamily: template.fontFamily, fontSize, padding: '3rem', textAlign: 'center', color: '#6b7280' }}>
+            <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Custom Template</h2>
+            <p>Please configure your custom HTML template in Settings → Print Templates</p>
+            <p style={{ marginTop: '2rem', fontSize: '0.875rem' }}>
+              Go to Settings, select Print tab, choose "Custom" template style, and add your HTML/CSS.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    // Build the complete custom document
+    const headerHTML = replaceTemplateVariables(template.customHeader || '');
+    const footerHTML = replaceTemplateVariables(template.customFooter || '');
+
+    // Default body template if none provided
+    const defaultBodyHTML = `
+      <div style="margin: 2rem 0;">
+        <h2 style="text-align: center; margin-bottom: 1rem;">{{documentType}}</h2>
+        <table style="width: 100%; border-collapse: collapse; margin: 1rem 0;">
+          <thead>
+            <tr style="background-color: #f3f4f6;">
+              <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">S.No</th>
+              <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Item</th>
+              <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">HSN</th>
+              <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Qty</th>
+              <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Rate</th>
+              <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Tax%</th>
+              <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{items}}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="6" style="border: 1px solid #ddd; padding: 8px; text-align: right; font-weight: bold;">Subtotal</td>
+              <td style="border: 1px solid #ddd; padding: 8px; text-align: right; font-weight: bold;">{{subtotal}}</td>
+            </tr>
+            <tr>
+              <td colspan="6" style="border: 1px solid #ddd; padding: 8px; text-align: right;">Tax Amount</td>
+              <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">{{taxAmount}}</td>
+            </tr>
+            <tr style="background-color: #f3f4f6;">
+              <td colspan="6" style="border: 1px solid #ddd; padding: 8px; text-align: right; font-weight: bold;">Grand Total</td>
+              <td style="border: 1px solid #ddd; padding: 8px; text-align: right; font-weight: bold;">{{grandTotal}}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p style="margin: 1rem 0; font-style: italic;">Amount in Words: {{amountInWords}}</p>
+      </div>
+    `;
+
+    const bodyHTML = replaceTemplateVariables(defaultBodyHTML);
+
+    return (
+      <div ref={ref} className="print-content">
+        <style>{`
+          @media print {
+            @page {
+              size: ${template.paperSize} ${template.orientation};
+              margin: ${template.marginTop}mm ${template.marginRight}mm ${template.marginBottom}mm ${template.marginLeft}mm;
+            }
+            body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            .no-print { display: none !important; }
+          }
+          ${template.customCSS || ''}
+        `}</style>
+
+        <div style={{ fontFamily: template.fontFamily, fontSize }}>
+          {/* Custom Header */}
+          {headerHTML && (
+            <div dangerouslySetInnerHTML={{ __html: headerHTML }} />
+          )}
+
+          {/* Body with Items Table */}
+          <div dangerouslySetInnerHTML={{ __html: bodyHTML }} />
+
+          {/* Custom Footer */}
+          {footerHTML && (
+            <div dangerouslySetInnerHTML={{ __html: footerHTML }} />
+          )}
         </div>
       </div>
     );

@@ -6,11 +6,16 @@ import { AppRoutes } from "./routes/AppRoutes";
 import { Toaster } from "./components/ui/sonner";
 import { AppInitializer } from "./components/AppInitializer";
 import { useEnterAsTab } from "../src/hooks/useEnterAsTab.tsx";
+import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
+import { SyncStatusIndicator } from "./components/SyncStatusIndicator";
 import { AIAssistant } from "./components/AIAssistant";
 import MobileApp from "./MobileApp";
 import { useState, useEffect } from "react";
 import { Button } from "./components/ui/button";
 import { Smartphone, Monitor } from "lucide-react";
+import { register as registerServiceWorker } from "./utils/serviceWorkerRegistration";
+import { initializeAllDatabases } from "./services/pouchDBService";
+import { toast } from "sonner@2.0.3";
 import "./styles/globals.css";
 
 function MobileViewToggle({
@@ -81,6 +86,10 @@ function AppContent() {
 					<Toaster position="top-right" richColors />
 					{/* AI Assistant - Floating globally available */}
 					<AIAssistant />
+						{/* PWA Install Prompt */}
+						<PWAInstallPrompt />
+						{/* Sync Status Indicator */}
+						<SyncStatusIndicator />
 				</BrowserRouter>
 			)}
 		</>
@@ -88,6 +97,41 @@ function AppContent() {
 }
 
 export default function App() {
+	// Initialize PouchDB and Service Worker on app mount
+	useEffect(() => {
+		// Register Service Worker
+		registerServiceWorker({
+			onSuccess: () => {
+				console.log('✅ Service Worker registered successfully');
+				toast.success('App is ready for offline use!');
+			},
+			onUpdate: () => {
+				console.log('🆕 New version available');
+				// Update notification is shown by service worker
+			},
+			onOffline: () => {
+				toast.info('You are offline. Changes will sync when connection is restored.');
+			},
+			onOnline: () => {
+				toast.success('Back online! Syncing changes...');
+			},
+		});
+
+		// Initialize PouchDB databases
+		const enableSync = localStorage.getItem('pouchdb-sync-enabled') !== 'false';
+		initializeAllDatabases(enableSync)
+			.then(() => {
+				console.log('✅ PouchDB databases initialized');
+				if (enableSync) {
+					toast.success('Database sync enabled');
+				}
+			})
+			.catch((error) => {
+				console.error('❌ PouchDB initialization failed:', error);
+				toast.error('Database initialization failed. Some features may not work offline.');
+			});
+	}, []);
+
 	return (
 		<ErrorBoundary>
 			<Provider store={store}>

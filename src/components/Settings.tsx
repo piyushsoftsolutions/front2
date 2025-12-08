@@ -29,6 +29,8 @@ import {
   Loader2,
   Trash2,
   Printer,
+  Sparkles,
+  Smartphone
   Sparkles
 } from "lucide-react";
 import { toast } from 'sonner@2.0.3';
@@ -41,6 +43,7 @@ import { AdjustmentType, DEFAULT_ADJUSTMENT_TYPES } from "../utils/adjustmentTyp
 import { PrintTemplateSettings } from "../features/settings/components/PrintTemplateSettings";
 import { CompanySettings } from "../features/settings/components/CompanySettings";
 import { AISettings } from "../features/settings/components/AISettings";
+import { PWASettings } from "./PWASettings";
 import { useGetDivisionByIdQuery, useUpdateDivisionMutation } from "../features/divisions/api/divisionsApi";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { setDivision } from "../features/auth/slices/authSlice";
@@ -246,6 +249,10 @@ export function Settings() {
           <TabsTrigger value="ai-assistant" className="flex items-center space-x-2">
             <Sparkles className="h-4 w-4" />
             <span className="hidden sm:inline">AI</span>
+          </TabsTrigger>
+          <TabsTrigger value="pwa-offline" className="flex items-center space-x-2">
+            <Smartphone className="h-4 w-4" />
+            <span className="hidden sm:inline">PWA</span>
           </TabsTrigger>
           <TabsTrigger value="shortcuts" className="flex items-center space-x-2">
             <Keyboard className="h-4 w-4" />
@@ -805,6 +812,10 @@ export function Settings() {
 
         <TabsContent value="ai-assistant" className="space-y-6">
           <AISettings />
+        </TabsContent>
+
+        <TabsContent value="pwa-offline" className="space-y-6">
+          <PWASettings />
         </TabsContent>
 
         <TabsContent value="shortcuts" className="space-y-6">
