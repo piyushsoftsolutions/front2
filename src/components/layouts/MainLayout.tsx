@@ -11,6 +11,7 @@ import { GlobalShortcutsHelper } from '../GlobalShortcutsHelper';
 import { MenuSearchTip } from '../MenuSearchTip';
 import { OfflineIndicator } from '../OfflineIndicator';
 import { FloatingChatButton } from '../help/FloatingChatButton';
+import { SyncStatusIndicator } from '../SyncStatusIndicator';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -165,6 +166,7 @@ export function MainLayout({ children }: MainLayoutProps) {
             <GlobalMenuSearch />
           </div>
           <div className="flex items-center gap-2">
+            <SyncStatusIndicator />
             <OfflineIndicator />
             <Button variant="ghost" size="sm" className="relative">
               <Bell className="h-4 w-4" />

@@ -31,7 +31,6 @@ import {
   Printer,
   Sparkles,
   Smartphone
-  Sparkles
 } from "lucide-react";
 import { toast } from 'sonner@2.0.3';
 import { API_BASE_URL } from '../config/api';
@@ -209,7 +208,7 @@ export function Settings() {
       </div>
 
       <Tabs defaultValue="company" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-14">
+        <TabsList className="grid w-full grid-cols-15">
           <TabsTrigger value="company" className="flex items-center space-x-2">
             <Building className="h-4 w-4" />
             <span className="hidden sm:inline">Company</span>

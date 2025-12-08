@@ -7,7 +7,7 @@ import { Toaster } from "./components/ui/sonner";
 import { AppInitializer } from "./components/AppInitializer";
 import { useEnterAsTab } from "../src/hooks/useEnterAsTab.tsx";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
-import { SyncStatusIndicator } from "./components/SyncStatusIndicator";
+// import { SyncStatusIndicator } from "./components/SyncStatusIndicator";
 import { AIAssistant } from "./components/AIAssistant";
 import MobileApp from "./MobileApp";
 import { useState, useEffect } from "react";
@@ -89,7 +89,7 @@ function AppContent() {
 						{/* PWA Install Prompt */}
 						<PWAInstallPrompt />
 						{/* Sync Status Indicator */}
-						<SyncStatusIndicator />
+						{/* <SyncStatusIndicator /> */}
 				</BrowserRouter>
 			)}
 		</>
